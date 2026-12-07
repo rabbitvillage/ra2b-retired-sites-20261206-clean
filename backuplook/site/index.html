@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f4ee" />
+    <meta
+      name="description"
+      content="RCSS 備份管理中心：查看 VPS 直連 Google Drive 的每日增量備份狀態。"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>備份管理中心</title>
+    <link rel="icon" type="image/svg+xml" href="rcss-logo-v3.svg" />
+    <link rel="apple-touch-icon" href="rcss-logo-v3.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="index.html#main-content">跳到主要內容</a>
+
+    <noscript>
+      <div class="noscript-message">此管理頁需要啟用 JavaScript 才能安全登入與更新狀態。</div>
+    </noscript>
+
+    <div id="app" class="app-root" aria-busy="true">
+      <section id="boot-view" class="boot-view" aria-label="正在載入">
+        <div class="brand-mark brand-mark--large" aria-hidden="true">
+          <img class="brand-mark__image" src="rcss-logo-v3.svg" alt="" />
+        </div>
+        <p>正在確認安全工作階段…</p>
+      </section>
+
+      <main id="auth-view" class="auth-layout" hidden>
+        <section class="auth-intro" aria-labelledby="auth-brand-title">
+          <div class="auth-intro__content">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <img class="brand-mark__image" src="rcss-logo-v3.svg" alt="" />
+              </div>
+              <span>RCSS</span>
+            </div>
+            <p class="eyebrow eyebrow--light">備份作業台</p>
+            <h1 id="auth-brand-title">重要資料，<br />應該安靜地被守好。</h1>
+            <p class="auth-intro__description">
+              查看 VPS 每日直接加密備份至 Google Drive 的結果；備份本身不經過這個網頁。
+            </p>
+            <div class="auth-trust-row" aria-label="安全特性">
+              <span>加密連線</span>
+              <span>無刪除功能</span>
+              <span>不顯示秘密</span>
+            </div>
+          </div>
+          <div class="auth-orbit" aria-hidden="true">
+            <span class="auth-orbit__ring"></span>
+            <span class="auth-orbit__dot"></span>
+          </div>
+        </section>
+
+        <section class="auth-panel">
+          <div class="auth-card">
+            <div class="auth-card__heading">
+              <p class="eyebrow">安全登入</p>
+              <h2>歡迎回來</h2>
+              <p>登入後即可查看 VPS 直連 Google Drive 的最近備份狀態。</p>
+            </div>
+
+            <form id="login-form" class="form-stack" novalidate>
+              <div class="field">
+                <label for="login-username">帳號</label>
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+                />
+              </div>
+              <div class="field">
+                <div class="field__label-row">
+                  <label for="login-password">密碼</label>
+                  <span>區分大小寫</span>
+                </div>
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+              <p id="login-error" class="form-error" role="alert" hidden></p>
+              <button id="login-submit" class="button button--primary button--full" type="submit">
+                <span class="button__label">登入管理中心</span>
+                <span class="button__loader" aria-hidden="true"></span>
+              </button>
+            </form>
+
+            <p class="auth-card__footnote">
+              系統不會在這台裝置保存明文密碼或備份祕密；登入只使用短效安全工作階段。
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <main id="password-change-view" class="auth-layout auth-layout--change" hidden>
+        <section class="auth-intro auth-intro--change" aria-labelledby="change-intro-title">
+          <div class="auth-intro__content">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <img class="brand-mark__image" src="rcss-logo-v3.svg" alt="" />
+              </div>
+              <span>RCSS</span>
+            </div>
+            <p class="eyebrow eyebrow--light">第一次登入</p>
+            <h1 id="change-intro-title">先換成只有你知道的密碼。</h1>
+            <p class="auth-intro__description">
+              在完成這一步之前，系統不會開放備份資料或操作功能。
+            </p>
+          </div>
+        </section>
+
+        <section class="auth-panel">
+          <div class="auth-card">
+            <div class="auth-card__heading">
+              <p class="eyebrow">必要安全步驟</p>
+              <h2>設定新密碼</h2>
+              <p>請使用至少 15 個字元的長句，避免沿用其他網站的密碼。</p>
+            </div>
+
+            <form id="first-password-form" class="form-stack" novalidate>
+              <div class="field">
+                <label for="first-new-password">新密碼</label>
+                <input
+                  id="first-new-password"
+                  name="newPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="15"
+                  required
+                />
+                <p class="field__hint">至少 15 個字元；建議使用容易記住的長句。</p>
+              </div>
+              <div class="field">
+                <label for="first-confirm-password">再次輸入新密碼</label>
+                <input
+                  id="first-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="15"
+                  required
+                />
+              </div>
+              <p id="first-password-error" class="form-error" role="alert" hidden></p>
+              <button id="first-password-submit" class="button button--primary button--full" type="submit">
+                <span class="button__label">儲存並進入管理中心</span>
+                <span class="button__loader" aria-hidden="true"></span>
+              </button>
+            </form>
+            <button id="first-password-logout" class="text-button" type="button">改用其他帳號登入</button>
+          </div>
+        </section>
+      </main>
+
+      <div id="panel-view" class="panel-layout" hidden>
+        <aside class="sidebar" aria-label="主要導覽">
+          <div class="sidebar__top">
+            <div class="brand-lockup brand-lockup--dark">
+              <div class="brand-mark" aria-hidden="true">
+                <img class="brand-mark__image" src="rcss-logo-v3.svg" alt="" />
+              </div>
+              <span>RCSS</span>
+            </div>
+            <p>備份管理中心</p>
+          </div>
+
+          <nav class="nav-list">
+            <button class="nav-item is-active" type="button" data-route="overview" aria-current="page">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />
+              </svg>
+              <span>總覽</span>
+            </button>
+            <button class="nav-item" type="button" data-route="history">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4a8 8 0 1 1-7.4 4.95l1.84.78A6 6 0 1 0 8 7.52V11H6V4h7v2H9.46A7.97 7.97 0 0 1 12 4Zm-1 4h2v4.17l2.7 2.7-1.42 1.41L11 13V8Z" />
+              </svg>
+              <span>備份紀錄</span>
+            </button>
+            <button class="nav-item" type="button" data-route="account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" />
+              </svg>
+              <span>帳戶安全</span>
+            </button>
+          </nav>
+
+          <div class="sidebar__footer">
+            <div class="mini-user">
+              <span id="sidebar-user-initial" class="mini-user__avatar" aria-hidden="true">T</span>
+              <div>
+                <strong id="sidebar-username">admin</strong>
+                <span>管理者</span>
+              </div>
+            </div>
+            <button id="sidebar-logout" class="icon-button" type="button" aria-label="登出">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 17v2H5V5h5v2H7v10h3Zm5.59-9.41L17 6l6 6-6 6-1.41-1.59L18.17 13H10v-2h8.17l-2.58-3.41Z" />
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <header class="mobile-header">
+          <div class="brand-lockup brand-lockup--dark">
+            <div class="brand-mark" aria-hidden="true">
+              <img class="brand-mark__image" src="rcss-logo-v3.svg" alt="" />
+            </div>
+            <span>RCSS</span>
+          </div>
+          <div id="mobile-header-status" class="connection-badge">
+            <span aria-hidden="true"></span>
+            <strong>資料同步中</strong>
+          </div>
+        </header>
+
+        <main id="main-content" class="main-content" tabindex="-1">
+          <section id="overview-page" class="page-section" aria-labelledby="overview-title">
+            <header class="page-header">
+              <div>
+                <p class="eyebrow">備份作業台</p>
+                <h1 id="overview-title">早安，<span id="welcome-name">admin</span></h1>
+                <p id="overview-subtitle">正在取得最新備份資訊。</p>
+              </div>
+              <div id="desktop-sync-status" class="sync-status">
+                <span class="sync-status__dot" aria-hidden="true"></span>
+                <div>
+                  <strong>資料同步中</strong>
+                  <span id="last-refresh-time">尚未更新</span>
+                </div>
+              </div>
+            </header>
+
+            <div id="attention-banner" class="attention-banner" hidden>
+              <div class="attention-banner__icon" aria-hidden="true">!</div>
+              <div>
+                <strong id="attention-title"></strong>
+                <p id="attention-message"></p>
+              </div>
+              <button id="attention-detail" class="button button--quiet button--small" type="button">查看詳情</button>
+            </div>
+
+            <section class="metrics-grid" aria-label="備份摘要">
+              <article class="metric-card metric-card--primary">
+                <div class="metric-card__top">
+                  <span>目前狀態</span>
+                  <span id="current-status-badge" class="status-pill status-pill--neutral">讀取中</span>
+                </div>
+                <strong id="current-status-title" class="metric-card__value">—</strong>
+                <p id="current-status-meta">等待最新狀態</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-card__top">
+                  <span>最近成功</span>
+                  <span class="metric-icon metric-icon--success" aria-hidden="true">✓</span>
+                </div>
+                <strong id="last-success-value" class="metric-card__value">—</strong>
+                <p id="last-success-meta">尚無資料</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-card__top">
+                  <span>最近失敗</span>
+                  <span class="metric-icon metric-icon--danger" aria-hidden="true">!</span>
+                </div>
+                <strong id="last-failure-value" class="metric-card__value">—</strong>
+                <p id="last-failure-meta">尚無資料</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-card__top">
+                  <span>可用空間</span>
+                  <span class="metric-icon metric-icon--storage" aria-hidden="true">◔</span>
+                </div>
+                <strong id="free-space-value" class="metric-card__value">—</strong>
+                <p id="free-space-meta">等待容量資訊</p>
+              </article>
+            </section>
+
+            <section class="workspace-grid">
+              <article class="surface backup-actions" aria-labelledby="backup-actions-title">
+                <header class="surface__header">
+                  <div>
+                    <p class="eyebrow">目前架構</p>
+                    <h2 id="backup-actions-title">VPS 每日自動增量備份</h2>
+                  </div>
+                  <span id="actions-lock-label" class="surface__meta">確認狀態中</span>
+                </header>
+
+                <div class="action-options">
+                  <button id="incremental-backup-button" class="backup-option backup-option--primary" type="button" disabled>
+                    <span class="backup-option__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 8.3 5.5l-1.84.78A7 7 0 1 1 16 6.68V10h-2V3h7v2h-3.14A8.96 8.96 0 0 0 12 3Z" /></svg>
+                    </span>
+                    <span class="backup-option__content">
+                      <strong>VPS → Google Drive</strong>
+                      <small>VPS 讀取上次備份狀態，只上傳新增或變更內容</small>
+                    </span>
+                    <span class="backup-option__arrow" aria-hidden="true">→</span>
+                  </button>
+
+                  <button id="full-backup-button" class="backup-option backup-option--secondary" type="button" disabled>
+                    <span class="backup-option__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 2 3 6v12l9 4 9-4V6l-9-4Zm0 2.18L17.74 6.7 12 9.25 6.26 6.7 12 4.18ZM5 8.24l6 2.67v8.63l-6-2.67V8.24Zm8 11.3v-8.63l6-2.67v8.63l-6 2.67Z" /></svg>
+                    </span>
+                    <span class="backup-option__content">
+                      <strong>還原到乾淨 Ubuntu</strong>
+                      <small>輸入目標 SSH 位置與帳號密碼後，自動安裝 Agent 並直接從 Google Drive 還原</small>
+                    </span>
+                    <span class="backup-option__arrow" aria-hidden="true">→</span>
+                  </button>
+                </div>
+
+                <p id="backup-action-note" class="surface-note">
+                  備份仍由 VPS 排程；只有還原工作可由此頁明確啟動。
+                </p>
+                <p id="restore-action-status" class="surface-note">尚未執行還原工作。</p>
+              </article>
+
+              <article class="surface storage-card" aria-labelledby="storage-title">
+                <header class="surface__header">
+                  <div>
+                    <p class="eyebrow">Google Drive 雲端硬碟</p>
+                    <h2 id="storage-title">儲存空間</h2>
+                  </div>
+                  <span id="storage-freshness" class="freshness-label">讀取中</span>
+                </header>
+
+                <div class="storage-overview">
+                  <div id="storage-ring" class="storage-ring" role="img" aria-label="儲存空間使用比例尚未取得">
+                    <div class="storage-ring__inner">
+                      <strong id="storage-percent">—</strong>
+                      <span>已使用</span>
+                    </div>
+                  </div>
+                  <dl class="storage-stats">
+                    <div>
+                      <dt>總容量</dt>
+                      <dd id="storage-total">—</dd>
+                    </div>
+                    <div>
+                      <dt>已使用</dt>
+                      <dd id="storage-used">—</dd>
+                    </div>
+                    <div>
+                      <dt>備份庫占用</dt>
+                      <dd id="storage-backup">—</dd>
+                    </div>
+                  </dl>
+                </div>
+                <p id="storage-observed-at" class="surface-note">尚未取得容量資訊</p>
+              </article>
+            </section>
+
+            <section class="surface recent-section" aria-labelledby="recent-title">
+              <header class="surface__header">
+                <div>
+                  <p class="eyebrow">最近活動</p>
+                  <h2 id="recent-title">備份紀錄</h2>
+                </div>
+                <button class="text-link" type="button" data-route="history">查看全部</button>
+              </header>
+              <div id="recent-jobs" class="job-list" aria-live="polite">
+                <div class="empty-state empty-state--compact">
+                  <strong>正在載入紀錄</strong>
+                  <p>請稍候片刻。</p>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <section id="history-page" class="page-section" aria-labelledby="history-title" hidden>
+            <header class="page-header page-header--compact">
+              <div>
+                <p class="eyebrow">唯讀紀錄</p>
+                <h1 id="history-title">備份歷史</h1>
+                <p>每一筆結果都保留發生時間與安全診斷資訊。</p>
+              </div>
+            </header>
+
+            <section class="surface history-surface">
+              <form id="history-filters" class="filter-row">
+                <div class="field field--compact">
+                  <label for="history-status-filter">結果</label>
+                  <select id="history-status-filter" name="status">
+                    <option value="">全部結果</option>
+                    <option value="succeeded">成功</option>
+                    <option value="failed">失敗</option>
+                    <option value="interrupted">中斷</option>
+                    <option value="uncertain">狀態待確認</option>
+                    <option value="running">執行中</option>
+                    <option value="starting">正在啟動</option>
+                    <option value="queued">排隊中</option>
+                  </select>
+                </div>
+                <div class="field field--compact">
+                  <label for="history-mode-filter">類型</label>
+                  <select id="history-mode-filter" name="mode">
+                    <option value="">全部類型</option>
+                    <option value="incremental">增量備份</option>
+                    <option value="full_independent">完整獨立備份</option>
+                  </select>
+                </div>
+                <button class="button button--quiet filter-submit" type="submit">套用篩選</button>
+              </form>
+
+              <div class="history-table" role="table" aria-label="備份歷史">
+                <div class="history-table__head" role="row">
+                  <span role="columnheader">備份類型</span>
+                  <span role="columnheader">結果</span>
+                  <span role="columnheader">開始時間</span>
+                  <span role="columnheader">執行時間</span>
+                  <span role="columnheader">新增資料</span>
+                  <span role="columnheader"><span class="visually-hidden">詳細資料</span></span>
+                </div>
+                <div id="history-list" class="history-table__body" role="rowgroup" aria-live="polite"></div>
+              </div>
+
+              <div class="pagination-row">
+                <span id="history-count">尚未載入</span>
+                <button id="history-load-more" class="button button--quiet button--small" type="button" hidden>載入更多</button>
+              </div>
+            </section>
+          </section>
+
+          <section id="account-page" class="page-section" aria-labelledby="account-title" hidden>
+            <header class="page-header page-header--compact">
+              <div>
+                <p class="eyebrow">帳戶安全</p>
+                <h1 id="account-title">登入與密碼</h1>
+                <p>管理目前帳戶，不會在頁面中顯示任何備份秘密。</p>
+              </div>
+            </header>
+
+            <div class="account-grid">
+              <article class="surface account-summary">
+                <div class="account-avatar" aria-hidden="true">T</div>
+                <div>
+                  <span>目前登入</span>
+                  <strong id="account-username">admin</strong>
+                  <p>管理者帳戶</p>
+                </div>
+                <span class="status-pill status-pill--success">工作階段有效</span>
+              </article>
+
+              <article class="surface password-surface" aria-labelledby="regular-password-title">
+                <header class="surface__header">
+                  <div>
+                    <p class="eyebrow">更新憑證</p>
+                    <h2 id="regular-password-title">修改密碼</h2>
+                  </div>
+                </header>
+                <form id="regular-password-form" class="form-stack form-stack--narrow" novalidate>
+                  <div class="field">
+                    <label for="regular-current-password">目前密碼</label>
+                    <input id="regular-current-password" name="currentPassword" type="password" autocomplete="current-password" required />
+                  </div>
+                  <div class="field">
+                    <label for="regular-new-password">新密碼</label>
+                    <input id="regular-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" required />
+                    <p class="field__hint">至少 15 個字元，且不要沿用目前密碼。</p>
+                  </div>
+                  <div class="field">
+                    <label for="regular-confirm-password">再次輸入新密碼</label>
+                    <input id="regular-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="15" required />
+                  </div>
+                  <p id="regular-password-error" class="form-error" role="alert" hidden></p>
+                  <p id="regular-password-success" class="form-success" role="status" hidden></p>
+                  <button id="regular-password-submit" class="button button--primary" type="submit">
+                    <span class="button__label">更新密碼</span>
+                    <span class="button__loader" aria-hidden="true"></span>
+                  </button>
+                </form>
+              </article>
+
+              <article class="surface session-surface">
+                <div>
+                  <h2>結束這次工作階段</h2>
+                  <p>登出只會關閉此瀏覽器的管理頁，不會影響任何備份或服務。</p>
+                </div>
+                <button id="account-logout" class="button button--quiet" type="button">安全登出</button>
+              </article>
+            </div>
+          </section>
+        </main>
+
+        <nav class="mobile-nav" aria-label="手機導覽">
+          <button class="mobile-nav__item is-active" type="button" data-route="overview" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" /></svg>
+            <span>總覽</span>
+          </button>
+          <button class="mobile-nav__item" type="button" data-route="history">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 4.95l1.84.78A6 6 0 1 0 8 7.52V11H6V4h7v2H9.46A7.97 7.97 0 0 1 12 4Zm-1 4h2v4.17l2.7 2.7-1.42 1.41L11 13V8Z" /></svg>
+            <span>紀錄</span>
+          </button>
+          <button class="mobile-nav__item" type="button" data-route="account">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" /></svg>
+            <span>帳戶</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <dialog
+      id="backup-dialog"
+      class="dialog"
+      aria-labelledby="backup-dialog-title"
+      aria-describedby="backup-dialog-description"
+    >
+      <form id="backup-confirm-form" method="dialog" class="dialog__panel">
+        <div id="backup-dialog-icon" class="dialog__icon" aria-hidden="true"></div>
+        <div class="dialog__heading">
+          <p id="backup-dialog-eyebrow" class="eyebrow"></p>
+          <h2 id="backup-dialog-title"></h2>
+          <p id="backup-dialog-description"></p>
+        </div>
+
+        <div id="backup-dialog-facts" class="dialog__facts"></div>
+
+        <div id="full-confirm-field" class="field dialog__confirm-field" hidden>
+          <label for="full-confirm-input">請輸入「完整獨立備份」以確認</label>
+          <input id="full-confirm-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+
+        <p id="backup-dialog-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog__actions">
+          <button id="backup-dialog-back" class="button button--quiet" type="button">返回</button>
+          <button id="backup-dialog-submit" class="button button--primary" type="submit">
+            <span class="button__label">確認啟動</span>
+            <span class="button__loader" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="restore-dialog"
+      class="dialog"
+      aria-labelledby="restore-dialog-title"
+      aria-describedby="restore-dialog-description"
+    >
+      <form id="restore-form" method="dialog" class="dialog__panel form-stack" novalidate>
+        <div class="dialog__icon is-full" aria-hidden="true">↥</div>
+        <div class="dialog__heading">
+          <p class="eyebrow">乾淨 Ubuntu 自動還原</p>
+          <h2 id="restore-dialog-title">設定目標 SSH 連線</h2>
+          <p id="restore-dialog-description">
+            送出後會立即在目標主機安裝一次性還原 Agent。SSH 密碼不會寫入資料庫、Google Drive 或網頁紀錄。
+          </p>
+        </div>
+
+        <div class="restore-target-grid">
+          <div class="field restore-target-grid__host">
+            <label for="restore-target-host">主機位置或 IP</label>
+            <input id="restore-target-host" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="203.0.113.10" required />
+          </div>
+          <div class="field">
+            <label for="restore-target-port">連接埠</label>
+            <input id="restore-target-port" type="number" inputmode="numeric" min="1" max="65535" value="22" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="restore-target-username">帳號</label>
+          <input id="restore-target-username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="root" required />
+        </div>
+        <div class="field">
+          <label for="restore-target-password">SSH 密碼</label>
+          <input id="restore-target-password" type="password" autocomplete="off" required />
+          <p class="field__hint">帳號必須是 root，或可使用相同密碼取得 sudo 管理權限。</p>
+        </div>
+        <div class="field dialog__confirm-field">
+          <label for="restore-confirmation">請輸入「開始自動還原」以確認目標會被寫入</label>
+          <input id="restore-confirmation" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+        </div>
+
+        <p id="restore-dialog-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog__actions">
+          <button id="restore-dialog-back" class="button button--quiet" type="button">返回</button>
+          <button id="restore-dialog-submit" class="button button--primary" type="submit">
+            <span class="button__label">安裝 Agent 並開始還原</span>
+            <span class="button__loader" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="dialog dialog--detail" aria-labelledby="detail-title">
+      <section class="dialog__panel detail-panel" aria-labelledby="detail-title">
+        <header class="detail-panel__header">
+          <div>
+            <p id="detail-eyebrow" class="eyebrow">備份詳細資料</p>
+            <h2 id="detail-title">工作紀錄</h2>
+          </div>
+          <button id="detail-close" class="icon-button icon-button--bordered" type="button" aria-label="關閉詳細資料">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 5.3 5.29 5.3-5.3 1.4 1.42-5.29 5.3 5.3 5.29-1.42 1.42-5.3-5.3-5.29 5.3-1.42-1.42 5.3-5.3-5.3-5.29L6.7 5.3Z" /></svg>
+          </button>
+        </header>
+
+        <div class="detail-summary">
+          <div>
+            <span>結果</span>
+            <strong id="detail-status">—</strong>
+          </div>
+          <div>
+            <span>類型</span>
+            <strong id="detail-mode">—</strong>
+          </div>
+          <div>
+            <span>開始時間</span>
+            <strong id="detail-started">—</strong>
+          </div>
+          <div>
+            <span>執行時間</span>
+            <strong id="detail-duration">—</strong>
+          </div>
+        </div>
+
+        <section aria-labelledby="timeline-title">
+          <h3 id="timeline-title" class="detail-section-title">執行階段</h3>
+          <ol id="detail-timeline" class="timeline"></ol>
+        </section>
+
+        <section id="detail-error-section" class="safe-error-card" aria-labelledby="safe-error-title" hidden>
+          <div class="safe-error-card__top">
+            <span id="detail-error-code"></span>
+            <span id="detail-error-time"></span>
+          </div>
+          <h3 id="safe-error-title">安全診斷</h3>
+          <p id="detail-error-summary"></p>
+          <div class="safe-error-card__guidance">
+            <strong>建議下一步</strong>
+            <p id="detail-error-guidance"></p>
+          </div>
+          <p class="safe-error-card__trace">追蹤編號：<span id="detail-trace-id">—</span></p>
+        </section>
+
+        <p class="detail-safety-note">此頁只顯示經過清洗的摘要，不包含秘密、原始路徑或原始日誌。</p>
+      </section>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

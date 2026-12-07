@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="2026-09-01 Polymarket 非天氣市場全類別 LLM agent 適配與候選分析；只讀研究，不含下單信號。">
+  <title>Polymarket 非天氣市場｜LLM agent 全類別獲利適配分析</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1a2c;
+      --panel-2: #12223a;
+      --ink: #edf4ff;
+      --muted: #a9bad2;
+      --line: #243954;
+      --cyan: #54d8df;
+      --cyan-soft: rgba(84, 216, 223, .13);
+      --green: #74e1a1;
+      --green-soft: rgba(116, 225, 161, .13);
+      --amber: #ffc86b;
+      --amber-soft: rgba(255, 200, 107, .13);
+      --red: #ff8e8e;
+      --red-soft: rgba(255, 142, 142, .12);
+      --violet: #b9a7ff;
+      --shadow: 0 22px 55px rgba(0, 0, 0, .24);
+      --radius: 20px;
+      --max: 1220px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% -4%, rgba(84, 216, 223, .18), transparent 27rem),
+        radial-gradient(circle at 94% 8%, rgba(185, 167, 255, .13), transparent 30rem),
+        var(--bg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      line-height: 1.65;
+      letter-spacing: .01em;
+    }
+
+    a { color: #80e7ee; text-underline-offset: .18em; }
+    a:hover { color: #c2fbff; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    code { color: #c8f7fa; }
+
+    .skip-link {
+      position: fixed;
+      top: .8rem;
+      left: .8rem;
+      z-index: 20;
+      padding: .55rem .85rem;
+      color: #07111f;
+      background: #fff;
+      border-radius: 8px;
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .shell { width: min(var(--max), calc(100% - 2rem)); margin: 0 auto; }
+
+    header { padding: 4.5rem 0 2.25rem; }
+
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .55rem;
+      align-items: center;
+      margin-bottom: 1.3rem;
+      color: var(--cyan);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow span {
+      padding: .34rem .65rem;
+      border: 1px solid rgba(84, 216, 223, .35);
+      border-radius: 999px;
+      background: var(--cyan-soft);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 1050px;
+      margin-bottom: 1rem;
+      font-size: clamp(2.15rem, 5.6vw, 4.8rem);
+      line-height: 1.03;
+      letter-spacing: -.055em;
+    }
+    h1 em { color: var(--cyan); font-style: normal; }
+
+    .dek {
+      max-width: 890px;
+      margin-bottom: 1.4rem;
+      color: #c9d7e9;
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+    }
+
+    .meta-row, .chip-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .meta-row { color: var(--muted); font-size: .88rem; }
+
+    .pill {
+      display: inline-flex;
+      gap: .38rem;
+      align-items: center;
+      padding: .42rem .72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(10, 25, 42, .72);
+    }
+    .pill.good { color: var(--green); border-color: rgba(116, 225, 161, .38); background: var(--green-soft); }
+    .pill.warn { color: var(--amber); border-color: rgba(255, 200, 107, .38); background: var(--amber-soft); }
+    .pill.stop { color: var(--red); border-color: rgba(255, 142, 142, .38); background: var(--red-soft); }
+
+    main { padding-bottom: 5rem; }
+    section { margin: 1.1rem 0 3.6rem; scroll-margin-top: 1rem; }
+    .section-head { max-width: 880px; margin-bottom: 1.35rem; }
+    .kicker { margin-bottom: .4rem; color: var(--cyan); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin-bottom: .6rem; font-size: clamp(1.55rem, 3vw, 2.35rem); line-height: 1.15; letter-spacing: -.025em; }
+    h3 { line-height: 1.28; letter-spacing: -.012em; }
+    .section-head p, .muted { color: var(--muted); }
+
+    .notice {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .85rem;
+      margin: 1.2rem 0 1.4rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(255, 200, 107, .34);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 200, 107, .11), rgba(255, 200, 107, .04));
+    }
+    .notice strong { color: var(--amber); }
+    .notice p { margin: 0; color: #d8e3f0; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .9rem;
+    }
+    .metric-card, .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, rgba(18, 34, 58, .95), rgba(10, 24, 41, .92));
+      box-shadow: var(--shadow);
+    }
+    .metric-card { min-height: 160px; padding: 1.15rem; }
+    .metric-card .value { display: block; margin-bottom: .4rem; color: var(--cyan); font-size: 2rem; font-weight: 850; line-height: 1; }
+    .metric-card h3 { margin-bottom: .35rem; font-size: 1rem; }
+    .metric-card p { margin: 0; color: var(--muted); font-size: .86rem; }
+
+    .verdict {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .card { padding: clamp(1.1rem, 2vw, 1.5rem); }
+    .card ul { margin: .65rem 0 0; padding-left: 1.25rem; }
+    .card li + li { margin-top: .45rem; }
+    .winner { border-color: rgba(84, 216, 223, .38); }
+    .winner h3 { color: var(--cyan); }
+    .avoid { border-color: rgba(255, 142, 142, .28); }
+    .avoid h3 { color: var(--red); }
+
+    .candidate-list { display: grid; gap: 1rem; }
+    .candidate {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 1.1rem;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13, 27, 47, .92);
+      box-shadow: var(--shadow);
+    }
+    .rank-score {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+      border: 1px solid rgba(84, 216, 223, .25);
+      border-radius: 16px;
+      background: var(--cyan-soft);
+      text-align: center;
+    }
+    .rank-score .rank { color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    .rank-score b { color: var(--cyan); font-size: 1.75rem; line-height: 1.1; }
+    .rank-score small { color: var(--muted); font-size: .68rem; }
+    .candidate header { padding: 0; }
+    .candidate h3 { margin-bottom: .3rem; font-size: 1.16rem; }
+    .candidate .market-name { margin-bottom: .6rem; color: #d4e1f1; font-size: .91rem; }
+    .candidate .reason { margin: .75rem 0 .85rem; color: #cfdbeb; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .55rem;
+      margin-top: .8rem;
+    }
+    .stat {
+      padding: .6rem .68rem;
+      border: 1px solid rgba(86, 111, 145, .35);
+      border-radius: 11px;
+      background: rgba(6, 18, 32, .45);
+    }
+    .stat span { display: block; color: var(--muted); font-size: .7rem; }
+    .stat b { display: block; margin-top: .08rem; font-size: .91rem; }
+
+    .flags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+    .flag { padding: .2rem .48rem; border-radius: 999px; color: var(--muted); background: #172b46; font-size: .7rem; }
+    .flag.edge { color: var(--green); background: var(--green-soft); }
+    .flag.risk { color: var(--amber); background: var(--amber-soft); }
+    .flag.reject { color: var(--red); background: var(--red-soft); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+    .filter-btn {
+      padding: .55rem .8rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #0b1829;
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover, .filter-btn[aria-pressed="true"] { color: var(--ink); border-color: var(--cyan); background: var(--cyan-soft); }
+    .result-count { align-self: center; margin-left: auto; color: var(--muted); font-size: .8rem; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; min-width: 930px; border-collapse: collapse; background: rgba(11, 24, 41, .94); }
+    caption { padding: .8rem 1rem; color: var(--muted); text-align: left; }
+    th, td { padding: .8rem .85rem; border-bottom: 1px solid rgba(65, 88, 118, .38); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; z-index: 1; color: #dbe9f8; background: #14243a; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+    td { color: #c8d5e5; font-size: .86rem; }
+    tbody tr:hover { background: rgba(84, 216, 223, .045); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .fit { white-space: nowrap; font-weight: 800; }
+    .fit.high { color: var(--green); }
+    .fit.mid { color: var(--amber); }
+    .fit.low { color: var(--red); }
+    tr[hidden] { display: none; }
+
+    .score-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
+    .score-item { padding: .9rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(13, 28, 47, .9); }
+    .score-item b { display: block; margin-bottom: .3rem; color: var(--cyan); }
+    .score-item span { color: var(--muted); font-size: .8rem; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: .5rem;
+      align-items: stretch;
+      margin-top: 1.1rem;
+    }
+    .flow-step { position: relative; padding: .85rem .7rem; border: 1px solid var(--line); border-radius: 13px; background: #0f2036; font-size: .78rem; }
+    .flow-step b { display: block; margin-bottom: .25rem; color: var(--cyan); }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -.46rem; z-index: 2; color: var(--amber); transform: translateY(-50%); }
+
+    .cost-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 1rem; }
+    .formula { padding: 1rem; border: 1px solid rgba(185, 167, 255, .35); border-radius: 15px; background: rgba(185, 167, 255, .08); }
+    .formula b { color: var(--violet); }
+    .formula code { display: block; margin: .5rem 0; color: #e2dbff; font-size: .92rem; }
+
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { padding: .85rem 0; color: #e2ebf7; cursor: pointer; font-weight: 750; }
+    details p { padding: 0 0 .8rem; color: var(--muted); }
+
+    .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; padding: 0; list-style: none; }
+    .sources li { padding: .85rem; border: 1px solid var(--line); border-radius: 13px; background: rgba(13, 28, 47, .7); }
+    .sources small { display: block; margin-top: .3rem; color: var(--muted); }
+
+    footer { padding: 2rem 0 3.5rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .82rem; }
+
+    @media (max-width: 920px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .verdict, .cost-grid { grid-template-columns: 1fr; }
+      .score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow-step::after { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 1rem, var(--max)); }
+      header { padding-top: 2.8rem; }
+      .summary-grid, .sources { grid-template-columns: 1fr; }
+      .candidate { grid-template-columns: 1fr; }
+      .rank-score { min-height: 72px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .result-count { width: 100%; margin-left: 0; }
+    }
+
+    @media print {
+      :root { --bg: #fff; --panel: #fff; --panel-2: #fff; --ink: #111; --muted: #4b5563; --line: #cbd5e1; }
+      body { color: #111; background: #fff; font-size: 10pt; }
+      .shell { width: 100%; }
+      header { padding-top: 0; }
+      .filters { display: none; }
+      .card, .metric-card, .candidate, .table-wrap { box-shadow: none; background: #fff; break-inside: avoid; }
+      table { background: #fff; }
+      th { color: #111; background: #e8eef5; }
+      td, .candidate .market-name, .candidate .reason, .notice p { color: #222; }
+      a { color: #0d5f73; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="index.html#main">跳到主要內容</a>
+
+  <header class="shell">
+    <div class="eyebrow">
+      <span>Current snapshot『目前快照』</span>
+      <span>Read-only『只讀』</span>
+      <span>All-category review『全類別檢視』</span>
+    </div>
+    <h1>Polymarket 非天氣市場：<em>LLM agent『大型語言模型代理』最適合獲利的候選</em></h1>
+    <p class="dek">先完整掃過官方計費分類、首頁可見分類、交叉標籤與產品頁，再以文字／規則優勢、來源可得性、結算清晰度、重複結構、流動性與延遲風險排序。這是研究優先序，不是買賣方向。</p>
+    <div class="meta-row">
+      <span class="pill">資料擷取區間：2026-09-01 09:21–09:45 Asia/Taipei『台北時區』 (UTC+8)／01:21–01:45 UTC『世界協調時間』</span>
+      <span class="pill">來源：Gamma API『市場探索公開介面』＋官方市場規則</span>
+      <span class="pill stop"><code>no_trade_signal=true</code>『沒有下單信號』</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section aria-labelledby="summary-title">
+      <div class="section-head">
+        <p class="kicker">Executive conclusion『結論摘要』</p>
+        <h2 id="summary-title">真正值得做的不是「讓 LLM 猜全部」，而是讓它挑對題型</h2>
+        <p>最佳交集是：明確官方來源、需要理解文字規則、可用多份文件提早更新、存在多期限／多標的結構，而且訂單簿尚能承受成本。單靠市場很熱門或成交量很大，不代表 LLM『大型語言模型』有優勢。</p>
+      </div>
+
+      <div class="summary-grid">
+        <article class="metric-card">
+          <span class="value">28</span>
+          <h3>高層分類／產品面全部覆蓋</h3>
+          <p>官方 10 個非天氣計費類別，再補目前首頁子類、交叉標籤、聚合頁與非內容產品面；子型另有完整帳。</p>
+        </article>
+        <article class="metric-card">
+          <span class="value">4</span>
+          <h3>第一優先題型</h3>
+          <p>AI『人工智慧』發布、官方名單異動、立法程序、公司上市期限。</p>
+        </article>
+        <article class="metric-card">
+          <span class="value">10</span>
+          <h3>具體現行候選</h3>
+          <p>每個候選都列出價格、價差、流動性、規則優勢與否決條件。</p>
+        </article>
+        <article class="metric-card">
+          <span class="value">0</span>
+          <h3>下單／登入／錢包操作</h3>
+          <p>全程使用不需驗證的公開資料；沒有建立、簽署或提交任何委託。</p>
+        </article>
+      </div>
+
+      <div class="notice" role="note">
+        <strong>重要</strong>
+        <p>「LLM 適合」不等於「有正期望值」。至少還要證明模型機率相對市場價格的差異，大於 spread『買賣價差』、taker fee『吃單費用』、slippage『滑價』、資料延遲與估計誤差。以下分數是 <b>profit-fit『獲利適配度』</b>，不是報酬率預測。</p>
+      </div>
+
+      <div class="verdict">
+        <article class="card winner">
+          <h3>最值得優先驗證</h3>
+          <ul>
+            <li><b>Tech / AI releases『科技／人工智慧發布』：</b>需要判斷「正式發布、公開可用、測試版是否算數」等語意，且常有多期限合約可做一致性檢查。</li>
+            <li><b>Legal / regulatory documents『法律／監管文件』：</b>國會、法院、Federal Register『美國聯邦公報』、SEC『美國證券交易委員會』與 FDA『美國食品藥物管理局』文件可機器追蹤。</li>
+            <li><b>Corporate milestones『公司里程碑』：</b>上市、產品公開、官方公告的來源與門檻通常可明確定義。</li>
+            <li><b>Mentions with transcripts『有逐字稿的提及市場』：</b>語言題型天然適合 LLM，但只應挑價差窄、成交量足的少數 outcome『結果合約』。</li>
+          </ul>
+        </article>
+        <article class="card avoid">
+          <h3>不應用 LLM 當核心優勢</h3>
+          <ul>
+            <li><b>Live sports / esports『即時體育／電競』：</b>低延遲賽事資料、球員模型與盤口模型更重要。</li>
+            <li><b>Crypto / asset price『加密資產／金融資產價格』：</b>高速行情、波動率與微結構模型主導。</li>
+            <li><b>Fed / macro point forecasts『聯準會／總體經濟點預測』：</b>利率期貨、通膨資料與量化 nowcast『即時預測』優先。</li>
+            <li><b>Perps『永續合約』與 collectible prices『收藏品價格』：</b>分別是交易風控與結構化價格資料問題，不是語言理解問題。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="candidate-title">
+      <div class="section-head">
+        <p class="kicker">Ranked live candidates『現行候選排名』</p>
+        <h2 id="candidate-title">優先研究名單：從可理解，到可能可執行</h2>
+        <p>數字來自同一輪 2026-09-01 公開快照，會持續變動。價格為 Yes『是』合約的市場指示價格，不是本報告的機率；價格、spread『買賣價差』、liquidity『流動性』、24 小時量與累積量都改用同一個「代表合約」欄位，避免拿整個事件彙總量冒充單一合約可執行性。這些欄位仍不等於特定下單量可成交的 order-book depth『訂單簿深度』。</p>
+      </div>
+
+      <div class="candidate-list">
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 01</span><b>86</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/next-mythos-class-model-released-by">AI『人工智慧』模型公開發布期限階梯</a></h3>
+              <p class="market-name">Next Mythos-Class Model released by…?『下一個 Mythos 級模型何時發布？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>LLM 可讀官方產品頁、文件、等待名單與測試資格，判斷「公開可用」是否成立；9 個未結算期限加 1 個已結算期限應滿足時間單調性，語意解析後可交給確定性程式檢查價格是否自洽。<b>主要風險：</b>名稱改版、open beta『公開測試』與一般公開的定義仍有結算語意風險；事件層級 endDate『期限欄位』也早於 10 月 31 日合約，所以必須以各合約題目與規則為準。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>9/30 Yes 91.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>9/30 合約流動性</span><b>$16.2K</b></div>
+              <div class="stat"><span>9/30：24h / 累積量</span><b>$39.6K / $191K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">官方文件</span><span class="flag edge">多期限一致性</span><span class="flag risk">定義漂移</span><span class="flag risk">新聞延遲</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 02</span><b>83</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/who-will-be-removed-from-chinese-military-companies-list-by-june-30-2027-20260706223230550">官方監管名單異動</a></h3>
+              <p class="market-name">Who will be removed from Chinese Military Companies list by June 30, 2027?『哪些公司會在期限前移出中國軍方公司名單？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>結算核心是 DoD『美國國防部』或 Federal Register『美國聯邦公報』後續名單；agent『代理』可做文件差異比對、公司別訴訟／和解／政策訊號整理，並跨 10 家公司共用同一條資料管線。規則要求指定公司從正式清單完全移除；只移除子公司、改名／合併後轉移指定，或僅暫停執行都不算。<b>主要風險：</b>期限長、政策內情優勢強，LLM 不能消除內部資訊落差。</p>
+            <div class="stats">
+              <div class="stat"><span>10 家公司 Yes 區間</span><b>12.0%–17.5%</b></div>
+              <div class="stat"><span>多數 spread『價差』</span><b>1.0¢–2.0¢</b></div>
+              <div class="stat"><span>Alibaba『阿里巴巴』合約流動性</span><b>$5.75K</b></div>
+              <div class="stat"><span>Alibaba：24h / 累積量</span><b>$1.35K / $59.2K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">文件 diff『差異比對』</span><span class="flag edge">跨標的共用研究</span><span class="flag risk">長期限</span><span class="flag risk">政策內情</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 03</span><b>82</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/clarity-act-signed-into-law-in-2026">立法程序與正式生效</a></h3>
+              <p class="market-name">Clarity Act (H.R.3633) signed into law in 2026?『CLARITY 法案會在 2026 年簽署成法嗎？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>官方 Congress.gov『美國國會法案追蹤』提供可驗證狀態，但真正可用的 LLM 優勢在讀懂委員會排程、修正案、兩院程序與政治交換。精確門檻是指定 H.R.3633『美國眾議院 3633 號法案』在 2026-12-31 23:59 ET『美國東部時間』以前通過兩院並簽署成法；其他替代法案不當然符合。<b>主要風險：</b>成交量高、競爭成熟；沒有程序性早期訊號時，LLM 只是較慢的新聞摘要器。</p>
+            <div class="stats">
+              <div class="stat"><span>Yes『是』價格</span><b>13.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>合約流動性</span><b>$291K</b></div>
+              <div class="stat"><span>24h / 累積量</span><b>$74.4K / $11.54M</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">明確官方來源</span><span class="flag edge">程序文字</span><span class="flag risk">高度競爭</span><span class="flag risk">政策跳躍</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 04</span><b>80</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/anthropic-ipo-by">公司 IPO『首次公開募股』期限階梯</a></h3>
+              <p class="market-name">Anthropic IPO by __?『Anthropic 會在何時以前完成首次公開募股？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>規則要求已上市且開放交易；只提交 S-1『上市登記文件』不夠，若被已上市公司收購則立即結算為 No『否』。LLM 能把 SEC『美國證券交易委員會』文件、Form 8-A『證券登記文件』與公司訊息連起來，多期限也可做單調性檢查。<b>主要風險：</b>投行／公司內部資訊可能先於公開文件；Gamma『市場探索資料』的 endDate『期限欄位』與題目期限不一致，必須以合約題目與規則為準。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>12/31 Yes 93.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>12/31 合約流動性</span><b>$32.3K</b></div>
+              <div class="stat"><span>12/31：24h / 累積量</span><b>$3.18K / $536K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">SEC 文件</span><span class="flag edge">期限結構</span><span class="flag risk">內情優勢</span><span class="flag risk">事件定義</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 05</span><b>78</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/who-will-be-the-next-prime-minister-of-israel-after-the-next-election">多語組閣與正式就任</a></h3>
+              <p class="market-name">Prime Minister of Israel after the next election?『以色列下次選舉後由誰出任總理？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>LLM 可整合希伯來語民調、政黨否決關係、退選／合併、席次到組閣可行性的轉換，並精確區分「勝選、獲任命、宣誓就職」；看守或代理總理不算。<b>主要風險：</b>仍須選舉與聯合政府數值模型；Gamma API『市場探索公開介面』的 <code>endDate</code>『結束日期欄位』是 2026-12-31T00:00:00Z，但規則備援期限是 2027-12-31 23:59 ET『美國東部時間』，必須以規則為準。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>Eizenkot Yes 50.9%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>0.3¢</b></div>
+              <div class="stat"><span>Eizenkot 合約流動性</span><b>$44.9K</b></div>
+              <div class="stat"><span>Eizenkot：24h / 累積量</span><b>$928 / $1.71M</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">多語來源</span><span class="flag edge">制度推理</span><span class="flag risk">組閣跳躍</span><span class="flag risk">期限欄位衝突</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 06</span><b>76</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/oscars-2027-best-picture-winner-20260727173620857">頒獎季多來源證據聚合</a></h3>
+              <p class="market-name">Oscars 2027: Best Picture Winner『2027 年奧斯卡最佳影片得主』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>LLM 可把影展、影評、工會前哨獎、宣傳敘事、正式提名與跨獎項共現關係結構化；提名公布後，未獲正式提名的影片會立即判 No『否』，入圍本身則不會判 Yes『是』。規則依第 99 屆奧斯卡最佳影片正式得主結算；並列時按片名英文字母順序，若至 2027-06-30 23:59 ET『美國東部時間』仍未宣布則歸 Other『其他』，主要來源是 Oscars / AMPAS『奧斯卡／美國電影藝術與科學學院』官網與直播。<b>主要風險：</b>專業盤競爭強、期限長、尾部選項薄；API『市場資料介面』期限為 2027-03-14 23:59 UTC『世界協調時間』，仍要以規則文字為準。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>The Odyssey 55.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>Odyssey『奧德賽』合約流動性</span><b>$15.8K</b></div>
+              <div class="stat"><span>Odyssey：24h / 累積量</span><b>$53 / $92.9K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">多來源敘事</span><span class="flag edge">提名門檻</span><span class="flag risk">長期限</span><span class="flag risk">尾部薄盤</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 07</span><b>74</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/us-announces-end-of-iranian-blockade-byptptpt-20260713152715080">地緣政治官方聲明期限階梯</a></h3>
+              <p class="market-name">US announces end of Iranian blockade by…?『美國會在何時以前宣布結束對伊朗封鎖？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>多個期限共用同一事件，LLM 可判斷美國官方措辭是否已無條件宣布封鎖全面結束；符合資格的宣布一出現便判 Yes『是』，即使日後撤回或封鎖實際未停止也不改變。單一船舶／貨物／港口豁免、條件式或推測性說法都不算。<b>主要風險：</b>突發新聞、外交內情、措辭模糊與結算爭議都很高；只適合多語低延遲的混合 agent『混合代理』。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>9/30 Yes 20.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>9/30 合約流動性</span><b>$134K</b></div>
+              <div class="stat"><span>9/30：24h / 累積量</span><b>$74.8K / $2.32M</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">多語文件</span><span class="flag edge">期限一致性</span><span class="flag risk">突發延遲</span><span class="flag risk">結算語意</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 08</span><b>72</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/what-will-lululemon-say-during-their-next-earnings-call-20260903">財報電話會議提及市場</a></h3>
+              <p class="market-name">What will Lululemon say during their next earnings call?『Lululemon 下一次財報電話會議會說哪些詞？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>這是最直接的語言預測題型；可把前幾季逐字稿、近期新聞與當前市場價格當 prior『先驗』，讓 LLM 做受控更新。2026 年專門研究也顯示，更多上下文與 market-conditioned prompting『以市場價格為先驗的提示法』優於從零猜測。<b>主要風險：</b>事件總量很薄，許多詞的價差達 4–57¢；只有極少數 tight book『窄價差訂單簿』可進一步研究。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>China 5+ Yes 91.5%</b></div>
+              <div class="stat"><span>代表 spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>China 5+ 合約流動性</span><b>$295</b></div>
+              <div class="stat"><span>China 5+：24h / 累積量</span><b>$71 / $71</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">重複題型</span><span class="flag edge">逐字稿</span><span class="flag risk">容量極低</span><span class="flag risk">多數價差過寬</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 09</span><b>69</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/lindsay-clancy-convicted-of-murder">法院判決與卷宗</a></h3>
+              <p class="market-name">Lindsay Clancy convicted of murder?『Lindsay Clancy 會被判至少一項謀殺罪成立嗎？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>LLM 能讀起訴書、法院排程、抗辯與判決語義；只有期限前已開始的重審可延後等待結果，謀殺罪全撤或改列會立即判 No『否』，初始判決後的上訴不改變結算。<b>主要風險：</b>法律專業錯讀的代價很高、更新頻率低、流動性有限；必須搭配人工法律核對。</p>
+            <div class="stats">
+              <div class="stat"><span>Yes『是』價格</span><b>31.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>合約流動性</span><b>$7.57K</b></div>
+              <div class="stat"><span>24h / 累積量</span><b>$16.0K / $100K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">卷宗語意</span><span class="flag edge">規則細節</span><span class="flag risk">專業責任</span><span class="flag risk">低容量</span></div>
+          </div>
+        </article>
+
+        <article class="candidate">
+          <div class="rank-score"><span class="rank">Rank 10</span><b>66</b><small>/ 100</small></div>
+          <div>
+            <header>
+              <h3><a href="https://polymarket.com/event/skin-cancer-vaccine-bla-submitted-by-june-30-2027">生技監管里程碑</a></h3>
+              <p class="market-name">Skin cancer vaccine BLA submitted by…?『皮膚癌疫苗的生物製品許可申請會在何時以前提交？』</p>
+            </header>
+            <p class="reason"><b>為何適合：</b>規則清楚區分已提交／已接受審查與單純計畫；intismeran autogene、mRNA-4157 與 V940『同一疫苗計畫的不同名稱』都算同一產品，截止前直接獲 FDA『美國食品藥物管理局』批准也算 Yes『是』，只表達計畫或預期則不算。LLM 可串起臨床試驗、法說、監管措辭與別名。<b>主要風險：</b>需要生醫專家知識，代表合約流動性僅約 $5.5K，較適合 paper-trading『紙上模擬』驗證。</p>
+            <div class="stats">
+              <div class="stat"><span>代表合約</span><b>6/30 Yes 87.5%</b></div>
+              <div class="stat"><span>spread『價差』</span><b>1.0¢</b></div>
+              <div class="stat"><span>6/30 合約流動性</span><b>$5.51K</b></div>
+              <div class="stat"><span>6/30：24h / 累積量</span><b>$90.74 / $40.6K</b></div>
+            </div>
+            <div class="flags"><span class="flag edge">官方監管來源</span><span class="flag edge">別名解析</span><span class="flag risk">專業門檻</span><span class="flag risk">低容量</span></div>
+          </div>
+        </article>
+      </div>
+
+      <details>
+        <summary>10 個候選的 100 分拆解與目前用途</summary>
+        <p>這是固定權重的 analyst rubric『分析者評分規則』，不是 backtest『回測』產生的報酬分數。欄位依序為：文字優勢 25、官方來源 15、結算清楚 15、可重複結構 15、可執行性 20、風險可控 10；各列合計等於卡片分數。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>排名／候選</th><th>文字</th><th>來源</th><th>結算</th><th>重複</th><th>執行</th><th>風險</th><th>合計</th><th>目前用途</th></tr></thead>
+            <tbody>
+              <tr><td>1 Mythos『模型級別』發布</td><td>24</td><td>14</td><td>12</td><td>15</td><td>15</td><td>6</td><td><b>86</b></td><td>優先做模擬驗證</td></tr>
+              <tr><td>2 中國軍方公司名單</td><td>23</td><td>15</td><td>14</td><td>14</td><td>11</td><td>6</td><td><b>83</b></td><td>優先做文件監測</td></tr>
+              <tr><td>3 CLARITY『加密市場結構法案』</td><td>23</td><td>15</td><td>14</td><td>12</td><td>13</td><td>5</td><td><b>82</b></td><td>優先做程序型驗證</td></tr>
+              <tr><td>4 Anthropic IPO『Anthropic 首次公開募股』</td><td>23</td><td>15</td><td>14</td><td>14</td><td>9</td><td>5</td><td><b>80</b></td><td>優先做期限一致性驗證</td></tr>
+              <tr><td>5 以色列總理</td><td>24</td><td>12</td><td>12</td><td>13</td><td>13</td><td>4</td><td><b>78</b></td><td>需選舉／聯盟模型</td></tr>
+              <tr><td>6 奧斯卡最佳影片</td><td>21</td><td>11</td><td>12</td><td>14</td><td>12</td><td>6</td><td><b>76</b></td><td>需獎季統計模型</td></tr>
+              <tr><td>7 伊朗封鎖期限</td><td>23</td><td>13</td><td>10</td><td>14</td><td>10</td><td>4</td><td><b>74</b></td><td>高尾部風險觀察</td></tr>
+              <tr><td>8 財報電話提及</td><td>25</td><td>12</td><td>14</td><td>15</td><td>2</td><td>4</td><td><b>72</b></td><td>語言 benchmark『基準測試』；目前薄盤</td></tr>
+              <tr><td>9 法院判決</td><td>23</td><td>13</td><td>13</td><td>8</td><td>8</td><td>4</td><td><b>69</b></td><td>需法律人工覆核</td></tr>
+              <tr><td>10 BLA『生物製品許可申請』</td><td>23</td><td>15</td><td>14</td><td>10</td><td>1</td><td>3</td><td><b>66</b></td><td>只適合紙上模擬</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="notice" role="note">
+        <strong>反例</strong>
+        <p><a href="https://polymarket.com/event/what-companies-will-trump-mention-in-september">What companies will Trump mention in September?『川普 9 月會提到哪些公司？』</a>在語言題型上非常適合 LLM，但事件流動性只有約 $5.5K，許多合約 spread『價差』為 28–84¢，部分幾乎沒有成交；因此它是好 benchmark『基準測試題』，不是目前的獲利優先候選。</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="coverage-title">
+      <div class="section-head">
+        <p class="kicker">Coverage ledger『覆蓋總表』</p>
+        <h2 id="coverage-title">全類別檢視：28 個高層審核面，分類層級不混算</h2>
+        <p>Polymarket 使用多對多 tags『標籤』，同一事件可同時屬於 Politics『政治』、World『世界』與 Geopolitics『地緣政治』。本表完整覆蓋官方計費類別與目前主要前台入口，再補交叉機制、聚合頁與產品面；它不把 453 筆體育後端識別資料、203 種合約型態或每個動態標籤假裝成 28 個互斥分類。這些下一層項目在附錄列名、分組評估並連回官方端點。</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="篩選類別評估">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button class="filter-btn" type="button" data-filter="priority" aria-pressed="false">優先</button>
+        <button class="filter-btn" type="button" data-filter="conditional" aria-pressed="false">條件式</button>
+        <button class="filter-btn" type="button" data-filter="weak" aria-pressed="false">偏弱</button>
+        <button class="filter-btn" type="button" data-filter="exclude" aria-pressed="false">排除／非內容類別</button>
+        <span class="result-count" aria-live="polite">顯示 28 / 28 列</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="category-table">
+          <caption>28 個高層審核面：官方內容類別、首頁子類、交叉機制、聚合頁與產品面；Weather『天氣』依使用者要求列出但不評選。</caption>
+          <thead>
+            <tr>
+              <th scope="col">分類／產品面</th>
+              <th scope="col">身份</th>
+              <th scope="col">LLM 適配</th>
+              <th scope="col">最佳子題</th>
+              <th scope="col">不利因素</th>
+              <th scope="col">結論</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-group="conditional"><td>Politics『政治』</td><td>官方計費類別</td><td class="fit mid">3.5 / 5</td><td>立法、任命、退出、政府程序</td><td>大選主盤高度有效、新聞競爭</td><td>只做程序型；不把 LLM 當民調模型</td></tr>
+            <tr data-group="conditional"><td>Elections『選舉』</td><td>首頁子類／政治子類</td><td class="fit mid">2.5 / 5</td><td>參選資格、退選、聯盟、選制規則</td><td>勝選機率需民調與統計模型</td><td>LLM 做多語資料整合，量化模型定機率</td></tr>
+            <tr data-group="priority"><td>Legal / Regulation / Public Policy『法律／監管／公共政策』</td><td>分析性機制分組；對照三個獨立官方標籤</td><td class="fit high">4.0 / 5</td><td>法院案件、法案版本、正式名單與行政行動</td><td>法律專業錯讀；三標籤不能視為一個官方分類</td><td>官方文件型優先，但必須逐題核對直接標籤並人工覆核</td></tr>
+            <tr data-group="conditional"><td>Geopolitics『地緣政治』</td><td>官方計費類別</td><td class="fit mid">3.5 / 5</td><td>官方聲明、談判、制裁／封鎖期限</td><td>突發延遲、內情、規則爭議</td><td>混合代理可做；純 LLM 不足</td></tr>
+            <tr data-group="conditional"><td>World『世界』</td><td>交叉標籤</td><td class="fit mid">3.0 / 5</td><td>國際選舉、領導人、外交事件</td><td>與政治／地緣高度重疊</td><td>作為來源路由，不當獨立策略</td></tr>
+            <tr data-group="conditional"><td>Iran『伊朗』</td><td>首頁熱門主題</td><td class="fit mid">3.0 / 5</td><td>談判、官方聲明、航運政策</td><td>題材集中、尾部風險極高</td><td>屬地緣政治，不是獨立方法</td></tr>
+            <tr data-group="weak"><td>Sports『體育』</td><td>官方計費類別</td><td class="fit low">1.0 / 5</td><td>轉會／資格等行政文件</td><td>比賽本體由即時數據與數值模型主導</td><td>淘汰 live games『即時賽事』</td></tr>
+            <tr data-group="weak"><td>Esports『電子競技』</td><td>首頁子類／體育子類</td><td class="fit low">單場 1；長期 2；行政／獎項 3 / 5</td><td>名單、禁賽、資格規則、產業獎項</td><td>賽內資料、版本與專業模型更重要</td><td>長期盤仍需實力模型；文字題逐題保留</td></tr>
+            <tr data-group="weak"><td>Sports Live / Futures『體育即時／長期盤』</td><td>體育產品模式</td><td class="fit low">即時 0.5–1；長期 1–2 / 5</td><td>長期盤的陣容、資格與賽程新聞</td><td>即時盤需要低延遲；長期盤需要實力與傷病模型</td><td>LLM 只做文字特徵，不當定價核心</td></tr>
+            <tr data-group="conditional"><td>Crypto『加密資產』</td><td>官方計費類別</td><td class="fit low">價格 1.0；法規 3.5 / 5</td><td>法案、ETF『交易所交易基金』、治理、升級</td><td>觸價／漲跌需要行情與波動模型；吃單費率最高</td><td>保留法律與治理，排除價格盤</td></tr>
+            <tr data-group="conditional"><td>Finance『金融』</td><td>官方計費類別</td><td class="fit mid">2.5 / 5</td><td>IPO『首次公開募股』、併購、申報與公司行動</td><td>股價、商品觸價與估值由量化模型主導</td><td>公司文件型可做</td></tr>
+            <tr data-group="conditional"><td>Companies『公司』</td><td>金融／科技導覽子類</td><td class="fit mid">3.0 / 5</td><td>併購、破產、管理層、監管清單與正式公告</td><td>財報數字、股價與市值仍是數值問題</td><td>語意事件保留；價格事件排除</td></tr>
+            <tr data-group="weak"><td>Economy / Economics『經濟』</td><td>官方計費類別／標籤別名</td><td class="fit low">2.0 / 5</td><td>央行文字、政策程序</td><td>利率、通膨、就業需要 nowcast『即時預測』</td><td>LLM 只當文字輔助</td></tr>
+            <tr data-group="weak"><td>Fed / FOMC『聯準會／聯邦公開市場委員會』</td><td>經濟／政治子類</td><td class="fit low">1.5 / 5</td><td>會議紀要與官員發言的文字抽取</td><td>決策機率已有期貨、利率交換與總經資料</td><td>LLM 只能當輔助特徵</td></tr>
+            <tr data-group="priority"><td>Earnings『財報』</td><td>金融／科技子類</td><td class="fit high">提及詞 4.0；數字 1–2 / 5</td><td>財報電話會議詞彙、指引變化</td><td>EPS『每股盈餘』、營收與超預期屬量化題；提及盤又常很薄</td><td>只優先逐字稿語言題；財報數字盤不以 LLM 為核心</td></tr>
+            <tr data-group="priority"><td>Tech『科技』</td><td>官方計費類別</td><td class="fit high">整體 3.0；發布語意 4.0 / 5</td><td>產品公開、資格規則、監管與供應鏈文件</td><td>服務中斷已有結構化狀態頁；數值排行需要專用資料</td><td>文件事件優先，狀態／數值事件排除</td></tr>
+            <tr data-group="priority"><td>AI / LLM『人工智慧／大型語言模型』</td><td>科技子類</td><td class="fit high">整體 3.5；發布 4–4.5 / 5</td><td>模型發布、公開可用性、產品類型與版本對應</td><td>排行榜、估值與 benchmark『基準測試』分數只有 1–2 / 5</td><td>發布語意是本輪最佳子類，不代表整個 AI 類別</td></tr>
+            <tr data-group="conditional"><td>Science / Biotech『科學／生技』</td><td>前台分類＋交叉標籤</td><td class="fit mid">整體 2.5；FDA 文件 3.5–4 / 5</td><td>FDA 提交、試驗里程碑、航太任務</td><td>病例／地震／火山計數僅 1–2 / 5；專業門檻與流動性偏低</td><td>專家＋LLM 的文件型觀察名單；天氣題排除</td></tr>
+            <tr data-group="conditional"><td>Culture『文化』</td><td>官方計費類別</td><td class="fit mid">整體 2.5；獎項 3.5 / 5</td><td>正式發布、獎項、選角公告、逐字稿</td><td>票房／排行榜是替代資料問題</td><td>公告型可做；15 個前台頁籤見子型帳</td></tr>
+            <tr data-group="exclude"><td>Entertainment『娛樂』</td><td>SEO『搜尋導向』聚合頁；不是計費類別</td><td class="fit low">不可整體評分</td><td>無共同機制</td><td>嚴格標籤目前 0 個有效事件；搜尋頁跨科技、電競與文化</td><td>只當探索入口，不建單一策略</td></tr>
+            <tr data-group="weak"><td>Art / Collectibles『藝術／收藏品』</td><td>首頁子類／文化子類</td><td class="fit low">1.5 / 5</td><td>名稱、來源與規則對應</td><td>40 / 48 個嚴格標籤事件是卡牌／盒裝價格題；品相需視覺模型</td><td>價格由結構化成交資料主導，不列優先</td></tr>
+            <tr data-group="priority"><td>Mentions『提及詞彙』</td><td>官方計費類別</td><td class="fit high">4.0 / 5</td><td>財報逐字稿、固定活動詞彙</td><td>大量市場價差寬、成交量低</td><td>模型研究優先；交易僅限窄盤子集</td></tr>
+            <tr data-group="conditional"><td>Other / General『其他／一般』</td><td>官方計費類別</td><td class="fit mid">2.5 / 5</td><td>規則明確的單次官方事件</td><td>異質性最高、難共享基準率</td><td>逐題審核，不能套一套模型</td></tr>
+            <tr data-group="weak"><td>Polymarket-meta『平台本身題材』</td><td>嚴格交叉標籤</td><td class="fit low">1.5 / 5</td><td>實體與規則映射</td><td>目前 2 個事件皆偏聲量／營收門檻</td><td>統計／時間序列監控主導</td></tr>
+            <tr data-group="conditional"><td>Combos『組合市場』</td><td>產品面，不是內容類別</td><td class="fit mid">3.0 / 5</td><td>跨合約邏輯與相關性檢查</td><td>成交、費用、組合條款與風控複雜</td><td>LLM 解析規則，求解器負責數學</td></tr>
+            <tr data-group="exclude"><td>Perps『永續合約』</td><td>候補／邀請產品面，不是二元事件類別</td><td class="fit low">0.5 / 5</td><td>無</td><td>快照時為候補介面、最高 20 倍槓桿；連續價格與清算風控</td><td>排除 LLM 核心策略</td></tr>
+            <tr data-group="exclude"><td>Trending / Breaking / New『熱門／突發／最新』</td><td>排序／探索面</td><td class="fit mid">掃描器 3.0 / 5</td><td>找新事件、偵測規則異常</td><td>本身不是事件類別，無獨立基準率</td><td>只當 discovery『探索』入口</td></tr>
+            <tr data-group="exclude"><td>Weather『天氣』</td><td>官方計費類別</td><td class="fit low">本報告不評選</td><td>—</td><td>依使用者要求排除</td><td>只保留在完整分類帳中證明未漏列</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 1rem;">
+        <h3>現行類別與子型覆蓋附錄</h3>
+        <p class="muted">以下逐頁讀取目前官方 subTags『相關主題』或 related tags『關聯標籤』；它們是動態策展清單，不是穩定且互斥的分類樹。數量與內容會隨市場改變。</p>
+
+        <details>
+          <summary>Politics『政治』23、World『世界』14、Geopolitics『地緣政治』16</summary>
+          <p><b>Politics『政治』：</b>Trump『川普』、Midterms『期中選舉』、Global Elections『全球選舉』、Primaries『初選』、Congress『國會』、Courts『法院』、Trump Daily『川普每日事件』、Russia Election『俄羅斯選舉』、Israel Election『以色列選舉』、German Elections『德國選舉』、French Elections『法國選舉』、US Presidential Election『美國總統選舉』、Mayoral Elections『市長選舉』、South Korea『南韓』、Japan『日本』、China『中國』、Brazil『巴西』、Canada『加拿大』、Venezuela『委內瑞拉』、Turkey『土耳其』、Epstein『艾普斯坦』、Trump Cabinet『川普內閣』、Gov Shutdown『政府停擺』。</p>
+          <p><b>World『世界』：</b>Global Elections『全球選舉』、China『中國』、Gaza『加薩』、Iran『伊朗』、Ukraine『烏克蘭』、Venezuela『委內瑞拉』、Israel『以色列』、Middle East『中東』、Ukraine Map『烏克蘭地圖』、India–Pakistan『印度與巴基斯坦』、Canada『加拿大』、South Korea『南韓』、Romania『羅馬尼亞』、Yemen『葉門』。</p>
+          <p><b>Geopolitics『地緣政治』：</b>Iran『伊朗』、Lebanon『黎巴嫩』、Oil『石油』、Ukraine『烏克蘭』、Ukraine Map『烏克蘭地圖』、Cuba『古巴』、Venezuela『委內瑞拉』、Middle East『中東』、Gaza『加薩』、Israel『以色列』、Syria『敘利亞』、Yemen『葉門』、Turkey『土耳其』、Sudan『蘇丹』、China『中國』、India–Pakistan『印度與巴基斯坦』。</p>
+          <p><a href="https://gamma-api.polymarket.com/tags/slug/politics/related-tags/tags?omit_empty=true&amp;status=active">政治關聯公開資料</a> · <a href="https://gamma-api.polymarket.com/tags/slug/world/related-tags/tags?omit_empty=true&amp;status=active">世界關聯公開資料</a> · <a href="https://gamma-api.polymarket.com/tags/slug/geopolitics/related-tags/tags?omit_empty=true&amp;status=active">地緣政治關聯公開資料</a></p>
+        </details>
+
+        <details>
+          <summary>Iran『伊朗』10；Elections / Legal / Regulation / Public Policy『選舉／法律／監管／公共政策』空關聯結果</summary>
+          <p><b>Iran『伊朗』：</b>diplomacy-ceasefire『外交與停火』、trump-iran『川普與伊朗』、strait-of-hormuz『荷姆茲海峽』、peace-deal『和平協議』、negotiations『談判』、oil『石油』、israel-x-iran『以色列與伊朗』、lebanon『黎巴嫩』、iranian-leadership-regime『伊朗領導層／政權』、nuclear『核議題』。</p>
+          <p>Elections『選舉』、legal『法律』、regulation『監管』與 public-policy『公共政策』的現行 related-tags『關聯標籤』端點都回傳空陣列。這不表示沒有相關事件；同一快照以直接標籤查到 Legal『法律』1 個、Regulation『監管』4 個、Public Policy『公共政策』0 個有效事件。本報告的三者合併列是依結算機制建立的分析性分類，不冒充單一官方分類；例如 CLARITY『加密市場結構法案』實際直接標籤是 Politics / US Law / Crypto Legal『政治／美國法律／加密法律』。</p>
+          <p><a href="https://gamma-api.polymarket.com/tags/slug/iran/related-tags/tags?omit_empty=true&amp;status=active">伊朗關聯公開資料</a> · <a href="https://gamma-api.polymarket.com/tags/slug/elections/related-tags/tags?omit_empty=true&amp;status=active">選舉空關聯結果</a> · <a href="https://gamma-api.polymarket.com/tags/slug/legal/related-tags/tags?omit_empty=true&amp;status=active">法律空關聯結果</a> · <a href="https://gamma-api.polymarket.com/tags/slug/regulation/related-tags/tags?omit_empty=true&amp;status=active">監管空關聯結果</a> · <a href="https://gamma-api.polymarket.com/tags/slug/public-policy/related-tags/tags?omit_empty=true&amp;status=active">公共政策空關聯結果</a></p>
+        </details>
+
+        <details>
+          <summary>Finance『金融』20、Economy『經濟』20、Fed『聯準會』19</summary>
+          <p><b>Finance『金融』：</b>Fed『聯準會』、FOMC『聯邦公開市場委員會』、Oil『原油』、Commodities『大宗商品』、IPO『首次公開募股』、Equities『股票』、Stocks『股票』、Indicies『指數；官方拼字如此』、SPY『標普 500 指數基金』、SPX『標普 500 指數』、Gold『黃金』、NVDA『輝達股票代號』、NVIDIA『輝達公司』、Silver『白銀』、ATH『歷史新高』、Apple『蘋果公司』、Uranium『鈾』、Acquisitions『併購』、Meta『Meta 公司』、AMZN『亞馬遜股票代號』。</p>
+          <p><b>Economy『經濟』：</b>Inflation『通膨』、Japan『日本』、BOK『韓國銀行』、Tariffs『關稅』、CPI『消費者物價指數』、GDP『國內生產毛額』、Davos『達沃斯論壇』、Macro『總體經濟』、India『印度』、Housing『房市』、BOJ『日本銀行』、Trade『貿易』、Eurozone『歐元區』、Aus『澳洲；官方顯示標籤』、RBA『澳洲儲備銀行』、NFP『美國非農就業』、OPEC『石油輸出國組織』、Industry『產業』、RBNZ『紐西蘭儲備銀行』、Unemployment『失業』。</p>
+          <p><b>Fed『聯準會』：</b>現行 19 個子題是 Finance『金融』清單移除 Fed『聯準會』本身；這也證明前台子題會重疊，不能把兩頁視為兩組獨立市場。Companies『公司』、Fed『聯準會』與 AI『人工智慧』頁面是前台聚合，不保證等於單一 Gamma tag_id『標籤識別碼』；直接篩到空集合不能解讀為沒有市場。</p>
+        </details>
+
+        <details>
+          <summary>Crypto『加密資產』20、Companies『公司』20</summary>
+          <p><b>Crypto『加密資產』：</b>Bitcoin『比特幣』、Blast『區塊鏈專案』、Ethereum『以太坊』、Solana『索拉納』、XRP『瑞波幣代號』、Ripple『瑞波公司／網路』、Daily-Close『每日收盤；官方含連字號』、BNB『幣安生態代幣』、Dogecoin『狗狗幣』、Pre-Market『盤前市場』、FDV『完全稀釋估值』、Variational『交易專案』、Hyperliquid『交易協議』、Pacifica『交易專案』、Satoshi『中本聰』、Zcash『零幣』、Extended『交易專案』、Parcl『房地產交易協議』、Stablecoins『穩定幣』、Hack『駭客事件』。</p>
+          <p><b>Companies『公司』：</b>MU『美光』、App『AppLovin 股票主題；官方大小寫』、AVGO『博通』、DELL『戴爾』、AEO『American Eagle Outfitters』、MRVL『Marvell』、ADSK『Autodesk』、HPE『慧與科技』、BBWI『Bath &amp; Body Works』、ASO『Academy Sports』、LULU『Lululemon』、CASY『Casey’s General Stores』、CHWY『Chewy』、ORCL『甲骨文』、FIVE『Five Below』、IOT『Samsara』、CRWD『CrowdStrike』、PD『PagerDuty』、AFL『Aflac』、DOCU『DocuSign』；目前主要對應財報期公司。</p>
+        </details>
+
+        <details>
+          <summary>Tech『科技』20、AI『人工智慧』19、Science『科學』非天氣重整</summary>
+          <p><b>Tech『科技』：</b>AI『人工智慧』、Anthropic『人工智慧公司』、Claude『人工智慧模型』、Denver『丹佛主題』、Google『Google 公司』、LLM『大型語言模型』、GPT-5『第五代 GPT 模型』、GPT『生成式預訓練轉換器』、ChatGPT『聊天式人工智慧產品』、Outage『服務中斷』、Downtime『停機時間』、Grok『人工智慧模型』、Math『數學』、Technology『科技』、Elon『伊隆・馬斯克』、Valve『遊戲公司』、Robot『機器人』、Optimus『特斯拉人形機器人』、Humanoid『人形機器人』、Internet『網際網路』。AI『人工智慧』頁的 19 個子題即移除 AI『人工智慧』本身。</p>
+          <p><b>Science『科學』19 個現行前台子題：</b>Miami『邁阿密』、Tokyo『東京』、Munich『慕尼黑』、Seoul『首爾』、Shanghai『上海』、Beijing『北京』、Madrid『馬德里』、Aliens『外星生命』、Auckland『奧克蘭』、Dallas『達拉斯』、Chengdu『成都』、Shenzhen『深圳』、Taipei『台北』、Chongqing『重慶』、Ankara『安卡拉』、Wuhan『武漢』、Atlanta『亞特蘭大』、Toronto『多倫多』、Seattle『西雅圖』。其中 18 個城市主要導向天氣市場，本次全部排除；非天氣事件再依機制重整為 spaceflight『航太／發射』、biomedicine / FDA『生醫／監管』、public health『公共衛生』、earthquake / volcano / meteor『地震／火山／隕石』、mathematics / AI milestone『數學／人工智慧里程碑』與 aliens『外星生命』。</p>
+        </details>
+
+        <details>
+          <summary>Sports『體育』22 個家族與 Esports『電競』15 種遊戲</summary>
+          <p><b>體育家族：</b>完整列出 22 個前台高層家族；後端另有 453 筆識別資料、433 個唯一聯賽／遊戲名稱與 203 種合法合約型態。後端項目只提供數量與官方端點，不假裝逐一列印等於逐一評估；其共同機制涵蓋勝負、讓分、大小分、賽段、精確比分、首發事件、球員數據與組合盤。</p>
+          <div class="table-wrap">
+            <table>
+              <caption>22 個前台體育家族的 LLM 核心適配分；同一家族若是行政／資格文件題，可個別上調。</caption>
+              <thead><tr><th>家族</th><th>適配</th><th>家族</th><th>適配</th></tr></thead>
+              <tbody>
+                <tr><td>足球</td><td>1 / 5</td><td>網球</td><td>1 / 5</td></tr>
+                <tr><td>板球</td><td>1 / 5</td><td>籃球</td><td>1 / 5</td></tr>
+                <tr><td>棒球</td><td>1 / 5</td><td>美式足球</td><td>1 / 5</td></tr>
+                <tr><td>冰球</td><td>1 / 5</td><td>橄欖球</td><td>1 / 5</td></tr>
+                <tr><td>澳式足球</td><td>1 / 5</td><td>桌球</td><td>0.5 / 5</td></tr>
+                <tr><td>飛鏢</td><td>0.5 / 5</td><td>排球</td><td>0.5 / 5</td></tr>
+                <tr><td>手球</td><td>0.5 / 5</td><td>高爾夫</td><td>1 / 5</td></tr>
+                <tr><td>格鬥</td><td>1 / 5</td><td>賽車</td><td>1 / 5</td></tr>
+                <tr><td>自行車</td><td>1 / 5</td><td>撲克</td><td>0.5 / 5</td></tr>
+                <tr><td>西洋棋</td><td>1 / 5</td><td>袋棍球</td><td>0.5 / 5</td></tr>
+                <tr><td>匹克球</td><td>0.5 / 5</td><td>電競</td><td>單場 1；長期 2；行政／獎項 3 / 5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><b>電競遊戲：</b>League of Legends『英雄聯盟』、Dota 2『多人線上戰術競技遊戲』、Honor of Kings『王者榮耀』、Mobile Legends: Bang Bang『無盡對決』、Call of Duty『決勝時刻』、Rainbow Six Siege『虹彩六號：圍攻行動』、Rocket League『火箭聯盟』、StarCraft: Brood War『星海爭霸：怒火燎原』、Overwatch『鬥陣特攻』、StarCraft II『星海爭霸 II』、Valorant『特戰英豪』、Counter-Strike 2『絕對武力 2』、EA Sports FC『足球電玩系列』、League of Legends: Wild Rift『英雄聯盟：激鬥峽谷』、PUBG『絕地求生』。</p>
+          <p>電競後端共 16 筆，但 StarCraft: Brood War『星海爭霸：怒火燎原』有兩個識別字，因此是 15 個唯一遊戲名稱。所有即時／單場盤由低延遲比分與專用統計主導；賽季冠軍／最有價值選手約 2 / 5，仍需實力模型。</p>
+          <p><a href="https://polymarket.com/sports/live">官方體育即時頁</a> · <a href="https://gamma-api.polymarket.com/sports">官方運動中繼資料</a> · <a href="https://gamma-api.polymarket.com/sports/market-types">官方運動合約型態</a></p>
+        </details>
+
+        <details>
+          <summary>Culture『文化』前台 All『全部』計數 442 與 15 個現行頁籤</summary>
+          <p>442 是官方文化頁顯示的 markets『市場』計數，不是 Gamma『市場探索資料』的嚴格根標籤事件數。15 個頁籤都逐項列出並評估如下；分數是 LLM 核心適配，不是該頁籤的報酬預測。</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>頁籤與當前計數</th><th>適配</th><th>最佳用途／淘汰原因</th></tr></thead>
+              <tbody>
+                <tr><td>Art『藝術』48</td><td>1.5 / 5</td><td>名稱／規則對應；卡牌與拍賣價格由成交資料主導</td></tr>
+                <tr><td>Music『音樂』63</td><td>2.0 / 5</td><td>發布／獎項可用；榜單與串流量偏數值</td></tr>
+                <tr><td>Celebrities『名人』66</td><td>2.5 / 5</td><td>公告與法律事件可用；八卦來源品質不穩</td></tr>
+                <tr><td>Awards『獎項』93</td><td>3.5 / 5</td><td>前哨獎、提名規則與敘事聚合</td></tr>
+                <tr><td>MrBeast『知名影音創作者』3</td><td>1.5 / 5</td><td>觀看／發布計數由監測器主導</td></tr>
+                <tr><td>Movies『電影』74</td><td>2.5 / 5</td><td>正式發布與選角可用；票房另算</td></tr>
+                <tr><td>Box Office『票房』10</td><td>1.0 / 5</td><td>售票與預測模型主導</td></tr>
+                <tr><td>Taylor Swift『泰勒絲』6</td><td>2.0 / 5</td><td>公告型可用；榜單／貼文計數偏數值</td></tr>
+                <tr><td>GTA VI『俠盜獵車手 VI』6</td><td>3.5 / 5</td><td>正式發布、延後與平台資格語意</td></tr>
+                <tr><td>Tweet Markets『貼文市場』29</td><td>1.0 / 5</td><td>確定性貼文計數與低延遲監測主導</td></tr>
+                <tr><td>YouTube『影音平台』6</td><td>1.0 / 5</td><td>觀看數／訂閱數時間序列主導</td></tr>
+                <tr><td>Reality TV『實境節目』13</td><td>3.0 / 5</td><td>人物關係、逐字稿與節目規則</td></tr>
+                <tr><td>Aliens『外星人』3</td><td>2.0 / 5</td><td>官方聲明可讀，但基準率與尾部風險難估</td></tr>
+                <tr><td>Courts『法院』21</td><td>3.5 / 5</td><td>卷宗、判決門檻與期限；需法律覆核</td></tr>
+                <tr><td>Eurovision『歐洲歌唱大賽』1</td><td>2.0 / 5</td><td>多語新聞可用；投票模型仍主導</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>嚴格 Entertainment『娛樂』標籤目前 0 個有效事件；其搜尋頁約 500 個跨科技、電競、文化的混合結果，只視為 discovery『探索』頁。<a href="https://polymarket.com/pop-culture">官方文化頁</a> · <a href="https://gamma-api.polymarket.com/tags/slug/pop-culture/related-tags/tags?status=active&amp;omit_empty=true">官方文化關聯公開資料</a></p>
+        </details>
+
+        <details>
+          <summary>Mentions『提及』、Social Media『社群媒體』、Other『其他』與平台本身</summary>
+          <p><b>Mentions『提及』現行操作家族：</b>政治人物月／週發言 3.5 / 5、國會質詢與白宮記者會 3.5 / 5、財報電話會議 4 / 5、Podcast『播客節目』3.5 / 5、實境節目單集 3.5 / 5、社群貼文 2 / 5、報紙頭版標題 3.5 / 5。分數評的是事前語境預測；直播偵測與結算應用 ASR『自動語音辨識』、確定性字詞匹配、計數器與低延遲管線，不應讓 LLM 自由判字。</p>
+          <p><b>Social Media / TV『社群媒體／電視』：</b>Social Media『社群媒體』嚴格標籤目前只有 2 個事件；真正的社群量化盤多落在 Tweet Markets『貼文市場』與 YouTube『影音平台』。TV『電視』嚴格標籤有 44 個事件，Reality TV『實境節目』前台頁籤有 13 個。</p>
+          <p><b>Art『藝術』：</b>48 個嚴格標籤事件中約 40 個是 Pokémon『寶可夢』卡牌／盒裝價格門檻；其餘 8 個涵蓋壁畫、展出、拍賣額、藝術市場總額、藝術家排名、Turner Prize『透納獎』與人工智慧藝術拍賣。價格題由結構化成交資料主導，品相／物件辨識需要視覺模型，LLM 主要做名稱、來源與規則映射。</p>
+          <p><b>Other / Polymarket-meta『其他／平台本身題材』：</b>Other『其他』嚴格標籤只有 1 個有效事件，即川普是否取消加密資產資本利得稅；廣義搜尋頁混入多類別，不能訓練成單一策略。Polymarket『平台本身』嚴格標籤有 2 個事件，分別是 Based『第三方預測市場產品』營收門檻與平台聲量門檻；統計／時間序列監控比 LLM 更合適。</p>
+          <p><a href="https://polymarket.com/mentions">官方提及頁</a> · <a href="https://polymarket.com/other">官方其他頁</a> · <a href="https://polymarket.com/perps">官方永續合約候補頁</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="method-title">
+      <div class="section-head">
+        <p class="kicker">Scoring & system design『評分與系統設計』</p>
+        <h2 id="method-title">LLM 應當是規則與證據的協調器，不是單獨的預言家</h2>
+        <p>ForecastBench『動態預測能力基準』發現專家預測者仍勝過最佳 LLM；另一套 retrieval-augmented『檢索增強』系統可接近競賽型人群預測。2026 年研究也指出，接近結算時 LLM 的資訊彙整速度可能落後市場。因此最穩健的設計是用專門工具補足數字、時效與執行。</p>
+      </div>
+
+      <div class="score-grid" aria-label="100 分評分權重">
+        <div class="score-item"><b>25 分</b><span>文字、規則與跨文件推理是否真能產生優勢</span></div>
+        <div class="score-item"><b>15 分</b><span>官方來源是否公開、穩定、可持續抓取</span></div>
+        <div class="score-item"><b>15 分</b><span>結算條件與 qualifying event『合格事件』是否清楚</span></div>
+        <div class="score-item"><b>15 分</b><span>是否可重複，或有期限／標的結構可交叉檢查</span></div>
+        <div class="score-item"><b>20 分</b><span>liquidity『流動性』、spread『價差』與費用是否可承受</span></div>
+        <div class="score-item"><b>10 分</b><span>延遲、內情、操縱與模型失真風險是否可控</span></div>
+      </div>
+
+      <div class="flow" aria-label="建議代理工作流">
+        <div class="flow-step"><b>01 全市場掃描</b>取得 active『啟用』事件、規則、價格與流動性</div>
+        <div class="flow-step"><b>02 天氣排除</b>標籤＋題意雙重過濾</div>
+        <div class="flow-step"><b>03 規則解析</b>抽出來源、門檻、期限、例外</div>
+        <div class="flow-step"><b>04 專用資料</b>文件 diff『差異』、逐字稿、量化模型</div>
+        <div class="flow-step"><b>05 校準更新</b>以市場價為 prior『先驗』，產出機率區間</div>
+        <div class="flow-step"><b>06 成本閘門</b>價差＋費用＋滑價＋安全邊際</div>
+        <div class="flow-step"><b>07 完整留痕</b>記錄掃描、拒絕、候選與事後結果</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="cost-title">
+      <div class="section-head">
+        <p class="kicker">Economics of execution『執行成本』</p>
+        <h2 id="cost-title">模型看對還不夠：錯一個成本門檻就不會獲利</h2>
+      </div>
+      <div class="cost-grid">
+        <article class="card">
+          <h3>官方吃單費率差異</h3>
+          <p class="muted">2026-07-10 官方費用表：Crypto『加密資產』7%；Sports『體育』、Economics『經濟』、Culture『文化』、Weather『天氣』、Other『其他』為 5%；Finance『金融』、Politics『政治』、Mentions『提及』、Tech『科技』為 4%；Geopolitics『地緣政治』為 0%。maker『掛單方』費率為 0%，但有未成交與被選擇風險。</p>
+          <p class="muted">價格在 50¢ 時，單股吃單費用約為：4% 類別 1.00¢、5% 類別 1.25¢、7% 類別 1.75¢。越接近 50¢，費用越高。類別表只是預設；實際成本必須逐市場讀取 <code>feesEnabled</code>『是否啟用費用』與 <code>feeSchedule</code>『費率排程』。</p>
+        </article>
+        <article class="formula">
+          <b>候選最小必要條件</b>
+          <code>|代理公平機率 − 中間價| &gt; 半價差＋吃單費＋滑價＋模型誤差</code>
+          <code>|代理公平機率 − 可成交價| &gt; 吃單費＋滑價＋模型誤差</code>
+          <p class="muted">第二式的可成交價已含跨越價差，不能再把 spread『買賣價差』重複加一次。兩式都是必要條件，不是充分條件。</p>
+          <p class="muted">若使用 maker order『掛單委託』降低明面費用，必須另外計入 fill probability『成交機率』、adverse selection『逆向選擇』與資訊過期。報告沒有計算任何一筆可下單的 edge『優勢』，所以維持 <code>no_trade_signal=true</code>『沒有下單信號』。</p>
+        </article>
+      </div>
+
+      <details>
+        <summary>10 個代表合約的逐市場費率快照</summary>
+        <p>下表直接讀取 2026-09-01 09:43 Asia/Taipei『台北時區』 (UTC+8) 的 Gamma『市場探索資料』，不從頁面分類猜費率。「100 股費用」用當時最低賣價與官方公式估算，只包含平台吃單費，不含價差、滑價或可成交深度。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>候選代表合約</th><th>市場費率狀態</th><th>最低賣價</th><th>100 股平台吃單費</th></tr></thead>
+            <tbody>
+              <tr><td>Mythos『模型級別』9/30</td><td>啟用；4%</td><td>92¢</td><td>約 $0.29</td></tr>
+              <tr><td>Alibaba『阿里巴巴』名單移除</td><td>未啟用</td><td>18¢</td><td>$0</td></tr>
+              <tr><td>CLARITY『加密市場結構法案』</td><td>啟用；4%</td><td>14¢</td><td>約 $0.48</td></tr>
+              <tr><td>Anthropic IPO『Anthropic 首次公開募股』12/31</td><td>啟用；4%</td><td>94¢</td><td>約 $0.23</td></tr>
+              <tr><td>Eizenkot『艾森科特』出任總理</td><td>未啟用</td><td>51¢</td><td>$0</td></tr>
+              <tr><td>The Odyssey『奧德賽』最佳影片</td><td>啟用；5%</td><td>56¢</td><td>約 $1.23</td></tr>
+              <tr><td>伊朗封鎖 9/30</td><td>未啟用</td><td>21¢</td><td>$0</td></tr>
+              <tr><td>Lululemon『露露樂蒙』China 5+</td><td>啟用；4%</td><td>92¢</td><td>約 $0.29</td></tr>
+              <tr><td>Lindsay Clancy『林賽・克蘭西』判決</td><td>啟用；5%</td><td>32¢</td><td>約 $1.09</td></tr>
+              <tr><td>BLA『生物製品許可申請』6/30</td><td>啟用；4%</td><td>88¢</td><td>約 $0.42</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="reject-title">
+      <div class="section-head">
+        <p class="kicker">Rejection ledger『淘汰帳』</p>
+        <h2 id="reject-title">為何熱門市場仍被淘汰</h2>
+      </div>
+      <details open>
+        <summary>Fed Decision in September?『聯準會 9 月決策？』— 流動性極高，但不是 LLM 核心市場</summary>
+        <p>事件流動性約 $4.7M、累積量約 $73M；然而基準機率主要由利率期貨、通膨／就業 nowcast『即時預測』與央行反應函數產生。LLM 可整理官員發言，卻不應取代數值模型。</p>
+      </details>
+      <details>
+        <summary>Brazil Presidential Election『巴西總統選舉』— 大盤深，但公開民調競爭成熟</summary>
+        <p>事件流動性約 $14.9M、累積量約 $140.9M。多語新聞整理有用，真正預測仍需民調 house effects『機構偏差』、投票率、區域模型與聯盟機率；LLM-only『只靠大型語言模型』優勢不足。</p>
+      </details>
+      <details>
+        <summary>BTC / ETH price markets『比特幣／以太幣價格市場』— 資料快不等於語言優勢</summary>
+        <p>當日與每週觸價市場量很大，但現貨／期貨／選擇權價格、波動率曲面與毫秒級市場資料比新聞摘要更直接。加密資產吃單費率又是官方類別中最高的 7%。</p>
+      </details>
+      <details>
+        <summary>Sports / Esports live markets『體育／電競即時市場』— 交給專用統計與低延遲資料</summary>
+        <p>賽事進行中價格變化由比分、球權、陣容、地圖／版本與專業盤口模型驅動。LLM 可處理傷停新聞或規則，但不是比賽本體的定價核心。</p>
+      </details>
+      <details>
+        <summary>Art / Collectibles『藝術／收藏品』— 現行樣本多為薄盤價格題</summary>
+        <p>可見 Art『藝術』事件多為卡牌價格漲跌或年度拍賣額；需要結構化成交資料、品相與拍賣資料庫，且多數流動性很低。LLM 可協助名稱與作品對應，不足以形成核心 edge『優勢』。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="validation-title">
+      <div class="section-head">
+        <p class="kicker">Validation plan『驗證計畫』</p>
+        <h2 id="validation-title">真的要證明能獲利，下一步應是完整、事前的模擬紀錄</h2>
+      </div>
+      <div class="card">
+        <ol>
+          <li>每天保存完整 scanned universe『掃描市場全集』：事件數、市場數、類別、價格、spread『價差』、流動性與規則版本。</li>
+          <li>保存所有 rejected candidates『被拒候選』，不能只留下成功案例；記錄通過／未通過理由。</li>
+          <li>在看到結果前凍結 <code>p_low / p_mid / p_high</code>『低／中／高機率區間』、市場價格、資料截止時間與來源。</li>
+          <li>同時計算 Brier score『布萊爾分數』、calibration『校準度』、相對市場基準的增量，以及扣除價差與費用後的 paper P&amp;L『模擬損益』。</li>
+          <li>分開統計「個別合約、同一事件組合、每日批次」；多期限合約不是獨立樣本。</li>
+          <li>只有在不同日期、不同類別、完整失敗紀錄、容量與滑價都通過後，才討論 live execution『實際執行』；本報告沒有給予該授權。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <div class="section-head">
+        <p class="kicker">Sources & boundaries『來源與邊界』</p>
+        <h2 id="sources-title">資料來源</h2>
+        <p>所有即時數字都可能在開啟頁面後改變；應以頁面顯示與 CLOB『中央限價訂單簿』重新核對。未使用帳戶資料、錢包、私人金鑰或認證介面。</p>
+      </div>
+      <ul class="sources">
+        <li><a href="https://docs.polymarket.com/market-data/overview">Polymarket Market Data Overview『Polymarket 市場資料總覽』</a><small>公開資料、不需驗證；event『事件』與 market『市場』資料模型、價格欄位。</small></li>
+        <li><a href="https://docs.polymarket.com/api-reference/events/list-events">Gamma API List Events『Gamma 公開事件清單介面』</a><small>本報告全類別與現行事件盤點的主要公開端點。</small></li>
+        <li><a href="https://help.polymarket.com/en/articles/13364478-trading-fees">Trading Fees『交易費用』</a><small>2026-07-10 官方類別費率、費用公式、geopolitics『地緣政治』免平台費用說明。</small></li>
+        <li><a href="https://polymarket.com/">Polymarket homepage『Polymarket 首頁』</a><small>2026-09-01 可見分類與產品面：Politics『政治』、Sports『體育』、Crypto『加密資產』、Esports『電競』、Finance『金融』、Geopolitics『地緣政治』、Tech『科技』、Culture『文化』、Economy『經濟』、Weather『天氣』、Mentions『提及』、Elections『選舉』、Art『藝術』、Combos『組合』與 Perps『永續合約』等。</small></li>
+        <li><a href="https://arxiv.org/abs/2602.21229">Forecasting Future Language『預測未來語言：提及市場的上下文設計』</a><small>2026 年 earnings-call mentions『財報電話會議提及』研究：更多上下文、以市場價為先驗與抑制過度更新可改善校準。</small></li>
+        <li><a href="https://arxiv.org/abs/2402.18563">Approaching Human-Level Forecasting with Language Models『以語言模型逼近人類預測水準』</a><small>retrieval-augmented『檢索增強』、搜尋、預測與聚合的端到端系統可接近競賽型人群預測。</small></li>
+        <li><a href="https://arxiv.org/abs/2409.19839">ForecastBench『動態人工智慧預測能力基準』</a><small>動態未來事件測試中，專家預測者仍優於最佳 LLM；支持保留專家與校準閘門。</small></li>
+        <li><a href="https://openreview.net/forum?id=VpiHkMSPqI">Prophet Arena『LLM 未來事件預測競技場』</a><small>2026 年研究指出事件回憶、資料來源理解與接近結算時較慢的資訊聚合仍是瓶頸。</small></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <p><b>研究狀態：</b><code>read_only=true</code>『只讀』；<code>weather_excluded=true</code>『已排除天氣候選』；<code>all_categories_reviewed=true</code>『全類別已檢視』；<code>no_trade_signal=true</code>『沒有下單信號』。</p>
+      <p>產出：2026-09-01。此頁為本機單檔 HTML『網頁文件』，沒有部署，也不會自動抓取或執行市場操作。</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      const rows = Array.from(document.querySelectorAll('#category-table tbody tr'));
+      const count = document.querySelector('.result-count');
+
+      function applyFilter(filter) {
+        let visible = 0;
+        rows.forEach((row) => {
+          const show = filter === 'all' || row.dataset.group === filter;
+          row.hidden = !show;
+          if (show) visible += 1;
+        });
+        buttons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+        });
+        count.textContent = `顯示 ${visible} / ${rows.length} 列`;
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => applyFilter(button.dataset.filter));
+      });
+    })();
+  </script>
+</body>
+</html>

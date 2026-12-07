@@ -1,0 +1,25 @@
+{
+ "worker": "drop-74627401-756",
+ "hostname": "possibility.example.com",
+ "archived_on": "2026-12-06",
+ "settings": {
+  "placement": {},
+  "compatibility_date": "2025-05-19",
+  "compatibility_flags": [],
+  "usage_model": "standard",
+  "tags": [],
+  "tail_consumers": [],
+  "logpush": false,
+  "annotations": {
+   "workers/triggered_by": "upload"
+  },
+  "bindings": []
+ },
+ "schedules": {
+  "schedules": []
+ },
+ "workers_dev_subdomain": {
+  "enabled": true,
+  "previews_enabled": true
+ }
+}

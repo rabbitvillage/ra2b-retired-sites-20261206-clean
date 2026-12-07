@@ -1,0 +1,55 @@
+{
+ "worker": "earthstrategy",
+ "hostname": "earthstrategy.example.com",
+ "archived_on": "2026-12-06",
+ "settings": {
+  "placement": {},
+  "compatibility_date": "2026-10-02",
+  "compatibility_flags": [],
+  "usage_model": "standard",
+  "tags": [],
+  "tail_consumers": [],
+  "logpush": false,
+  "observability": {
+   "enabled": true,
+   "head_sampling_rate": 0.1,
+   "redact_query_string": false,
+   "logs": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "persist": true,
+    "invocation_logs": true
+   },
+   "traces": {
+    "enabled": false,
+    "persist": true,
+    "head_sampling_rate": 0.1
+   }
+  },
+  "annotations": {
+   "workers/triggered_by": "version_upload"
+  },
+  "bindings": [
+   {
+    "name": "ASSETS",
+    "type": "assets"
+   },
+   {
+    "name": "DRYRUN_INGEST_KEY",
+    "type": "secret_text"
+   },
+   {
+    "name": "EARTH_DRYRUN",
+    "namespace_id": "YOUR_KV_NAMESPACE_ID_HERE",
+    "type": "kv_namespace"
+   }
+  ]
+ },
+ "schedules": {
+  "schedules": []
+ },
+ "workers_dev_subdomain": {
+  "enabled": false,
+  "previews_enabled": false
+ }
+}

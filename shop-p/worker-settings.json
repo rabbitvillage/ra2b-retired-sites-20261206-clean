@@ -1,0 +1,135 @@
+{
+ "worker": "demo-shop-test",
+ "hostname": "shop.example.com",
+ "archived_on": "2026-12-06",
+ "settings": {
+  "placement": {},
+  "compatibility_date": "2026-10-14",
+  "compatibility_flags": [
+   "nodejs_compat"
+  ],
+  "usage_model": "standard",
+  "tags": [],
+  "tail_consumers": [],
+  "logpush": false,
+  "observability": {
+   "enabled": true,
+   "head_sampling_rate": 1,
+   "redact_query_string": true,
+   "logs": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "persist": true,
+    "invocation_logs": false
+   },
+   "traces": {
+    "enabled": false,
+    "persist": true,
+    "head_sampling_rate": 1
+   }
+  },
+  "annotations": {
+   "workers/triggered_by": "upload"
+  },
+  "bindings": [
+   {
+    "name": "ACCESS_REQUIRED",
+    "text": "false",
+    "type": "plain_text"
+   },
+   {
+    "name": "ADMIN_PASSWORD",
+    "type": "secret_text"
+   },
+   {
+    "name": "ADMIN_TOTP_SECRET",
+    "type": "secret_text"
+   },
+   {
+    "name": "BOT_ENABLED",
+    "text": "true",
+    "type": "plain_text"
+   },
+   {
+    "name": "CLOUD_DEPLOYMENT_READY",
+    "text": "true",
+    "type": "plain_text"
+   },
+   {
+    "name": "CORE_ADMIN_TOKEN",
+    "type": "secret_text"
+   },
+   {
+    "name": "CORE_BOT_TOKEN",
+    "type": "secret_text"
+   },
+   {
+    "name": "CORE_DATABASE_TOKEN",
+    "type": "secret_text"
+   },
+   {
+    "name": "CORE_NOTIFY_TOKEN",
+    "type": "secret_text"
+   },
+   {
+    "name": "LOGIN_LIMITER",
+    "namespace_id": "20261015",
+    "simple": {
+     "limit": 10,
+     "period": 60
+    },
+    "type": "ratelimit"
+   },
+   {
+    "name": "PAYMENT_SETTINGS_KEY",
+    "type": "secret_text"
+   },
+   {
+    "name": "PUBLIC_LIMITER",
+    "namespace_id": "20261016",
+    "simple": {
+     "limit": 60,
+     "period": 60
+    },
+    "type": "ratelimit"
+   },
+   {
+    "name": "PUBLIC_ORIGIN",
+    "text": "https://shop.example.com",
+    "type": "plain_text"
+   },
+   {
+    "name": "RMB_GATEWAY_HOST",
+    "text": "payment-gateway.example.com",
+    "type": "plain_text"
+   },
+   {
+    "class_name": "ShopContainer",
+    "name": "SHOP_CONTAINER",
+    "namespace_id": "YOUR_DO_NAMESPACE_ID_HERE",
+    "type": "durable_object_namespace"
+   },
+   {
+    "database_id": "YOUR_D1_DATABASE_ID_HERE",
+    "id": "YOUR_D1_DATABASE_ID_HERE",
+    "name": "SHOP_DB",
+    "type": "d1"
+   },
+   {
+    "name": "TELEGRAM_BOT_TOKEN",
+    "type": "secret_text"
+   },
+   {
+    "name": "TELEGRAM_WEBHOOK_SECRET",
+    "type": "secret_text"
+   }
+  ]
+ },
+ "schedules": {
+  "schedules": []
+ },
+ "workers_dev_subdomain": {
+  "enabled": false,
+  "previews_enabled": false
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "worker": "pmlook-polymarket-review",
+ "hostname": "pmlook.example.com",
+ "archived_on": "2026-12-06",
+ "settings": {
+  "placement": {},
+  "compatibility_date": "2026-09-02",
+  "compatibility_flags": [],
+  "usage_model": "standard",
+  "tags": [],
+  "tail_consumers": [],
+  "logpush": false,
+  "annotations": {
+   "workers/triggered_by": "version_upload"
+  },
+  "bindings": []
+ },
+ "schedules": {
+  "schedules": []
+ },
+ "workers_dev_subdomain": {
+  "enabled": false,
+  "previews_enabled": false
+ }
+}

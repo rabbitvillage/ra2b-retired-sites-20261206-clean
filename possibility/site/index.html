@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线上看诊平台架构规划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #059669;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f9fafb;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --code-bg: #f3f4f6;
+            --tree-color: #64748b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+            margin-top: 15px;
+        }
+
+        .meta {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            font-size: 0.95em;
+            opacity: 0.9;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Sidebar - Table of Contents */
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        .sidebar h3 {
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-list li {
+            margin-bottom: 8px;
+        }
+
+        .toc-list a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9em;
+            display: block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .toc-list a:hover {
+            background: var(--bg);
+            color: var(--primary-dark);
+            padding-left: 15px;
+        }
+
+        /* Content */
+        .content {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .section {
+            margin-bottom: 50px;
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary-dark);
+        }
+
+        h3 {
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        h4 {
+            font-size: 1.1em;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        /* Code & Preformatted */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            font-family: "Monaco", "Courier New", monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: var(--tree-color);
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: "Monaco", "Courier New", monospace;
+            font-size: 0.9em;
+            color: var(--danger);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: var(--tree-color);
+        }
+
+        /* Blockquote */
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            padding-left: 20px;
+            margin-left: 0;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            font-style: italic;
+            background: rgba(5, 150, 105, 0.05);
+            padding: 15px 20px;
+            border-radius: 4px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--bg);
+        }
+
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--border), transparent);
+            margin: 40px 0;
+        }
+
+        /* Emphasis */
+        strong {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        em {
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        /* Links */
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        a:hover {
+            border-bottom-color: var(--primary);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge-v {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge-date {
+            background: var(--secondary);
+            color: white;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: rgba(37, 99, 235, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--success);
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--warning);
+            color: #92400e;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 0.9em;
+            border-top: 2px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, header::after {
+                display: none !important;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .content {
+                box-shadow: none;
+                padding: 0;
+            }
+
+            header {
+                margin-bottom: 20px;
+                padding: 20px 0;
+            }
+
+            body {
+                background: white;
+            }
+
+            a {
+                color: var(--primary);
+            }
+
+            .print-only {
+                display: block;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .sidebar {
+                position: static;
+                margin-bottom: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            pre {
+                font-size: 0.85em;
+                padding: 10px;
+            }
+
+            .meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Star marker styling */
+        .star-marker {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        /* Highlight boxes for key concepts */
+        .key-concept {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .key-concept strong {
+            color: var(--primary);
+        }
+
+        /* Button for back-to-top */
+        #backToTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        #backToTop:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+
+        #backToTop.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🏥 线上看诊平台架构规划</h1>
+            <p class="subtitle">终极目标：中国大陆互联网医院</p>
+            <div class="meta">
+                <div class="meta-item">
+                    <span class="badge badge-v">v0.1</span>
+                    <span>规划性质</span>
+                </div>
+                <div class="meta-item">
+                    <span class="badge badge-date">📅 2026-07-29</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container main-grid">
+        <!-- Sidebar TOC -->
+        <aside class="sidebar no-print">
+            <h3>📖 内容导航</h3>
+            <ul class="toc-list">
+                <li><a href="index.html#intro">导言</a></li>
+                <li><a href="index.html#sec0">前置条件</a></li>
+                <li><a href="index.html#sec1">分层架构</a></li>
+                <li><a href="index.html#sec2">L0 资质</a></li>
+                <li><a href="index.html#sec3">L1 基建</a></li>
+                <li><a href="index.html#sec4">L2 数据</a></li>
+                <li><a href="index.html#sec5">L3 应用</a></li>
+                <li><a href="index.html#sec6">L4 流程</a></li>
+                <li><a href="index.html#sec7">L5 集成</a></li>
+                <li><a href="index.html#sec8">L6 风控</a></li>
+                <li><a href="index.html#sec9">演进路线</a></li>
+                <li><a href="index.html#sec10">资产评估</a></li>
+                <li><a href="index.html#sec11">开放问题</a></li>
+                <li><a href="index.html#faq">参考资源</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <section class="section" id="intro">
+                <div class="alert alert-info">
+                    <strong>📌 重要说明</strong>：本文档为规划性质，未涉及任何代码变更。既有 cdrm-bot 不动，本文档为加法。定位是以「中国大陆地区线上看诊平台」为终极目标，规划整体环境架构。
+                </div>
+            </section>
+
+            <section class="section" id="sec0">
+                <h2>0️⃣ 先讲三件会决定整个规划走向的事</h2>
+
+                <h3>0.1 最大的门槛不是技术，是资质</h3>
+                <p>「互联网医院」<strong>没有独立牌照</strong>。它是《医疗机构执业许可证》的两种许可形式之一，<strong>必须依托实体医疗机构</strong>，主管机关明令严禁「空中办院」。</p>
+                <p>换句话说：没有一家实体医疗机构作为依托，写再多代码都无法合法提供线上诊疗。这是 L0 层的硬闸门，排在所有技术工作之前。</p>
+
+                <h3>0.2 Telegram 在中国大陆不可用</h3>
+                <p>现有 cdrm-bot 以 Telegram 为用户界面。Telegram 在中国大陆被封锁，<strong>患者端必须整组换掉</strong>（微信小程序／App／支付宝小程序）。既有代码中可延用的是领域逻辑，不是界面层。</p>
+                <p>同理，先前评估过的 Cloudflare 在此情景下完全不适用：境内服务需 ICP 备案，且数据必须境内存储。</p>
+
+                <h3>0.3 「不得首诊」出现松动，但别把它当成既定条件</h3>
+                <p>现行规则：互联网诊疗仅限<strong>常见病／慢性病复诊、术后随访、健康管理</strong>；禁止首诊、急危重症、麻醉及一类精神药品处方、有创操作。患者就诊时应提供已有明确诊断的病历资料。</p>
+                <p><strong>变化</strong>：经国家卫健委批复，自 2026 年 1 月起北京市率先启动为期一年的互联网诊疗<strong>首诊试点</strong>。</p>
+                <div class="alert alert-warning">
+                    <strong>规划立场</strong>：架构要能支持首诊，但业务预设关闭。以配置开关控制，待所在地取得试点资格再开启。不要把「首诊解禁」写进商业模型的必要前提——试点结果尚未出炉。
+                </div>
+            </section>
+
+            <section class="section" id="sec1">
+                <h2>1️⃣ 总体分层树</h2>
+                <pre>线上看诊平台
+├── L0 资质与合规层（法定前置，技术无法绕过）
+├── L1 基础设施层（境内云、等保三级）
+├── L2 数据层（分类分级、留存、不出境）
+├── L3 应用层（患者端／医生端／药师端／管理端／监管接口）
+├── L4 业务流程层（问诊到配药的完整链路）
+├── L5 外部集成层（HIS／医保／处方流转／物流／CA）
+└── L6 运营与风控层（医疗品质、投诉、追溯、报送）</pre>
+                <p><strong>依赖方向由上而下</strong>：L0 未完成，L3 以下做出来也不能上线运营。但 L1／L2 的技术准备可与 L0 的行政流程并行。</p>
+            </section>
+
+            <section class="section" id="sec2">
+                <h2>2️⃣ L0 资质与合规层</h2>
+                <pre>L0 资质与合规
+├── 机构资质
+│   ├── 实体医疗机构（硬前提）
+│   │   └── 《医疗机构执业许可证》
+│   ├── 互联网诊疗资质（二选一）
+│   │   ├── 途径A：于既有执业许可证「服务方式」增加互联网诊疗
+│   │   └── 途径B：申请互联网医院作为第二名称
+│   └── 依托关系证明（自建 或 与实体机构合作协议）
+├── 人员资质
+│   ├── 医生
+│   │   ├── 执业医生资格 + 执业满 3 年
+│   │   ├── 多点执业备案（跨机构时）
+│   │   └── 实名认证与电子签名凭证
+│   ├── 药师（处方审核，法定必要角色）
+│   └── 护理／客服（分诊、随访）
+├── 网络与电信资质
+│   ├── ICP 备案（境内服务必要）
+│   ├── ICP 经营许可证（涉经营性业务时）
+│   └── 《互联网药品信息服务资格证书》
+├── 药品相关资质（若自营药品环节）
+│   ├── 《药品经营许可证》
+│   └── 药品网络销售备案
+└── 监管接入
+    ├── 省级互联网医疗服务监管平台（强制对接）
+    ├── 诊疗行为全程留痕上报
+    └── 医生身份与处方资料报送</pre>
+                <blockquote>规划备注：途径 A（既有机构加服务方式）比途径 B（申请第二名称）流程轻。若合作对象已是实体医疗机构，优先评估 A。</blockquote>
+            </section>
+
+            <section class="section" id="sec3">
+                <h2>3️⃣ L1 基础设施层</h2>
+                <pre>L1 基础设施
+├── 部署位置（硬约束：数据不出境）
+│   ├── 境内公有云医疗合规专区（阿里云／腾讯云／华为云）
+│   ├── ❌ 排除：Cloudflare、境外 VPS、境外 CDN
+│   └── 多可用区部署（医疗业务不可长时间中断）
+├── 安全合规基建
+│   ├── 网络安全等级保护三级（等保三级）
+│   │   ├── 定级备案 → 建设整改 → 测评 → 监督检查
+│   │   └── 安全技术 + 安全管理 双构面
+│   ├── 商用密码应用安全性评估（密评）
+│   └── 堡垒机、日志审计、数据库审计、WAF、抗DDoS
+├── 网络
+│   ├── 境内 DNS + 境内 CDN（需备案）
+│   ├── 全站 HTTPS，国密算法兼容性评估
+│   └── 音视频专用通道（低延迟，见 L3）
+├── 环境隔离
+│   ├── 生产／预发／测试／开发 四环境
+│   └── 生产数据禁止下行至非生产环境（去识别化后方可）
+└── 灾备与持续运营
+    ├── 同城双活 + 异地备份
+    ├── RPO／RTO 目标依医疗业务定义
+    └── 病历数据备份保存期须配合 15 年留存要求</pre>
+            </section>
+
+            <section class="section" id="sec4">
+                <h2>4️⃣ L2 数据层</h2>
+                <pre>L2 数据
+├── 数据分类分级
+│   ├── 个人健康医疗资料 →《个人信息保护法》敏感个人信息
+│   ├── 需单独同意 + 告知处理目的
+│   └── 数据出境：原则禁止（本规划直接排除出境情景）
+├── 核心数据域
+│   ├── 患者主索引（EMPI）
+│   ├── 电子病历（EMR）
+│   │   ├── 图文对话、音视频记录、诊断、医嘱
+│   │   └── 留存 ≥ 15 年（法定）
+│   ├── 电子处方
+│   │   ├── 医生电子签名 + 药师审核记录
+│   │   └── 流转状态全链路留痕
+│   ├── 订单与支付（医保 + 自费）
+│   └── 监管报送数据集
+├── 安全措施
+│   ├── 传输加密、存储加密、字段级加密（身份证号等）
+│   ├── 最小权限 + 医生仅可见其接诊患者
+│   ├── 全量操作审计（谁在何时看了哪位患者）
+│   └── 去识别化管线（统计、AI 训练用）
+└── 生命周期
+    ├── 采集 → 使用 → 共享（受限）→ 归档 → 销毁
+    └── 患者权利：查阅、复制、更正、删除（受法定留存期限制）</pre>
+                <blockquote>设计原则：<strong>留存期与删除权冲突时以法定留存优先</strong>，需在隐私政策中明确写出。</blockquote>
+            </section>
+
+            <section class="section" id="sec5">
+                <h2>5️⃣ L3 应用层</h2>
+                <pre>L3 应用
+├── 患者端（Telegram 不可用，全部重建）
+│   ├── 微信小程序（主力入口）
+│   ├── 支付宝小程序（次要入口）
+│   ├── App（iOS／Android，深度功能与推播）
+│   └── H5（分享与外部引流）
+│       └── 功能模块
+│           ├── 实名认证（身份证 + 人脸核验）
+│           ├── 建档与家庭成员管理
+│           ├── 病历资料上传（复诊资格判定的依据）
+│           ├── 自述病情采集 ★ 可延用既有规格
+│           ├── 科室／医生选择与预约排班
+│           ├── 候诊队列与叫号 ★ 可延用既有逻辑
+│           ├── 图文／音视频问诊
+│           ├── 处方查看与购药
+│           ├── 医保结算与自费支付
+│           ├── 药品物流追踪
+│           └── 随访与健康管理
+├── 医生端
+│   ├── Web 工作台（主要）+ App（移动接诊）
+│   └── 功能模块
+│       ├── 医生实名登入 + 执业资质绑定
+│       ├── 排班与接诊设定
+│       ├── 候诊队列与叫号 ★ 可延用既有逻辑
+│       ├── 患者资料检视（既往病历、自述、上传资料）
+│       ├── 复诊资格判定（法定必要步骤）
+│       ├── 音视频问诊 + 图文问诊
+│       ├── 电子病历书写（结构化模板）
+│       ├── 开立电子处方 + 电子签名
+│       └── 转诊与线下就医建议（不符复诊条件时）
+├── 药师端
+│   ├── 处方审核队列
+│   ├── 通过／退回／建议修改
+│   └── 审核记录留痕（法定）
+├── 管理端
+│   ├── 机构、科室、人员与资质管理
+│   ├── 排班与号源管理
+│   ├── 品质管理（病历品质、处方点评）
+│   ├── 投诉与纠纷处理
+│   └── 运营报表
+└── 监管接口
+    ├── 省级监管平台数据上报
+    ├── 诊疗行为留痕
+    └── 异常行为预警（如处方超量、非本人接诊）</pre>
+                <p><span class="star-marker">★</span> 标记＝既有 cdrm-bot 已实作、可延用的领域逻辑。</p>
+            </section>
+
+            <section class="section" id="sec6">
+                <h2>6️⃣ L4 业务流程树</h2>
+                <pre>L4 业务流程（复诊主链路）
+患者发起
+├── 1. 实名认证
+│   └── 未通过 → 中止
+├── 2. 上传既往病历资料
+│   └── 资料不足 → 引导线下就诊
+├── 3. 选择科室／医生 → 取号进队列 ★
+├── 4. 自述病情采集 ★
+│   └── 紧急症状关键字 → 中断流程，引导急诊（安全闸）
+├── 5. 医生接诊
+│   ├── 5a. 复诊资格判定（法定）
+│   │   └── 不符 → 转线下，不得开方
+│   └── 5b. 图文／音视频问诊（全程留痕）
+├── 6. 电子病历书写
+├── 7. 开立电子处方（医生电子签名）
+│   └── 禁忌类别拦截（麻醉药品、一类精神药品等）
+├── 8. 药师审核
+│   └── 退回 → 回到步骤 7
+├── 9. 处方流转
+│   ├── 院内药房
+│   └── 电子处方流转平台 → 社会药房
+├── 10. 结算
+│   ├── 医保预结算 → 返回报销金额
+│   ├── 患者支付自费部分
+│   └── 医保扣费确认
+├── 11. 药品配送（合规冷链／特殊药品规则）
+└── 12. 随访与复购提醒
+
+横切关注（每一步都要）
+├── 全流程留痕与时间戳
+├── 监管平台同步上报
+└── 异常中断可回溯</pre>
+                <blockquote>第 4 步的紧急症状安全闸，是既有「病人自述病情标准规格」中紧急警语的延伸与强化——在此情景下不只是提示，而应能中断流程。</blockquote>
+            </section>
+
+            <section class="section" id="sec7">
+                <h2>7️⃣ L5 外部集成树</h2>
+                <pre>L5 外部集成
+├── 医疗机构内部系统
+│   ├── HIS（挂号、收费、医嘱）
+│   ├── EMR（电子病历）
+│   ├── LIS／PACS（检验、影像，复诊常需调阅）
+│   └── 药品库存
+├── 医保
+│   ├── 国家医保信息平台
+│   ├── 医保电子凭证（身份核验）
+│   └── 线上结算接口（预结算 → 支付 → 扣费确认）
+├── 处方
+│   ├── 电子处方流转平台
+│   │   ├── 就诊登记
+│   │   ├── 电子处方上传预核验
+│   │   ├── 处方医保电子签名
+│   │   └── 电子处方审核
+│   └── 处方追溯
+├── 身份与签名
+│   ├── 实名认证（权威源核验）
+│   ├── 人脸识别活体检测
+│   └── 第三方 CA（医生电子签名、时间戳）
+├── 支付
+│   ├── 微信支付／支付宝
+│   └── 对账与退款
+├── 音视频
+│   └── 境内音视频云（含录制与合规留存）
+├── 药品供应链
+│   ├── 药品目录与适应症库
+│   ├── 药师知识库（相互作用、禁忌）
+│   └── 物流（普通／冷链）
+└── 通知
+    ├── 短信（境内服务商）
+    └── 小程序订阅消息／App 推播</pre>
+            </section>
+
+            <section class="section" id="sec8">
+                <h2>8️⃣ L6 运营与风控树</h2>
+                <pre>L6 运营与风控
+├── 医疗品质
+│   ├── 病历品质检查
+│   ├── 处方点评
+│   └── 医生接诊品质评分
+├── 风险控制
+│   ├── 非本人接诊侦测（医生实名 + 人脸抽检）
+│   ├── AI 代替医生接诊侦测（法规明令禁止）
+│   ├── 处方异常（超量、超适应症）
+│   └── 患者身份冒用
+├── 投诉与纠纷
+│   ├── 投诉受理与时限
+│   ├── 病历封存流程
+│   └── 医疗责任保险
+├── 监管报送
+│   └── 依省级监管平台要求的频率与字段
+└── 运营指标
+    ├── 接诊量、应答时长、完诊率
+    ├── 处方合格率、药师退回率
+    └── 患者满意度</pre>
+            </section>
+
+            <section class="section" id="sec9">
+                <h2>9️⃣ 从现况到目标的演进路线</h2>
+                <pre>演进路线
+├── Phase 0 — 现况（已完成）
+│   ├── cdrm-bot：Telegram 挂号、自述病情规格 v2、繁简双语、只读后台
+│   ├── 部署：境外 VPS
+│   └── 定位：内部工具，非医疗服务
+│
+├── Phase 1 — 领域逻辑抽取与境内原型（纯技术，无需资质）
+│   ├── 把可延用逻辑抽成独立套件
+│   │   ├── 队列与叫号（queue.js 的状态机）
+│   │   ├── 自述病情解析（parseDescription，已支持简体）
+│   │   └── i18n 简体语系表（已完成，直接可用）
+│   ├── 患者端换成微信小程序（Telegram 全部丢弃）
+│   ├── 境内云部署 + ICP 备案
+│   └── 业务范围限缩：**仅预约挂号与候诊，不含任何诊疗行为**
+│       └── 此阶段不触及诊疗，可先行验证产品与流程
+│
+├── Phase 2 — 合规基建（与 Phase 1 并行，时程最长）
+│   ├── 寻找／确立依托的实体医疗机构 ←── 关键路径起点
+│   ├── 互联网诊疗资质申请（途径 A 或 B）
+│   ├── 等保三级定级、整改、测评
+│   ├── 省级监管平台对接
+│   └── 医生、药师团队与资质备案
+│
+├── Phase 3 — 互联网诊疗上线（资质到位后）
+│   ├── 复诊资格判定
+│   ├── 图文／音视频问诊 + 电子病历
+│   ├── 电子处方 + 药师审核 + 处方流转
+│   ├── 医保结算
+│   └── 药品配送
+│
+└── Phase 4 — 扩展（视政策与规模）
+    ├── 首诊试点（所在地取得资格才开启，架构预留开关）
+    ├── AI 预问诊（仅辅助采集，不得替代医生接诊）
+    ├── 慢病管理与家庭医生
+    └── 多机构接入</pre>
+                <div class="alert alert-success">
+                    <strong>🎯 关键路径判断</strong>：整体时程由 Phase 2 的资质取得决定，而非开发工作量。Phase 1 可立即开始且不受资质限制，建议先做——既能验证产品假设，又能在资质到位时直接衔接。
+                </div>
+            </section>
+
+            <section class="section" id="sec10">
+                <h2>🔟 既有资产可延用性盘点</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>既有资产</th>
+                            <th>可延用性</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>i18n/zh-CN.js</code> 简体语系表</td>
+                            <td>✅ 高</td>
+                            <td>已用大陆惯用词（就诊／患者／挂号），可直接作为产品文案基础</td>
+                        </tr>
+                        <tr>
+                            <td><code>parseDescription()</code> 自述解析</td>
+                            <td>✅ 高</td>
+                            <td>繁简通吃，字段规格可扩充为结构化预问诊</td>
+                        </tr>
+                        <tr>
+                            <td>队列状态机（等候／看诊／完成）</td>
+                            <td>✅ 中</td>
+                            <td>概念可延用，需扩充为多科室、多医生、预约制</td>
+                        </tr>
+                        <tr>
+                            <td>病人自述病情标准规格 v2</td>
+                            <td>✅ 中</td>
+                            <td>字段定义可延用，需增加既往病史、用药史、过敏史等法定必要项</td>
+                        </tr>
+                        <tr>
+                            <td>后台检视 UI（医疗风格）</td>
+                            <td>⚠️ 低</td>
+                            <td>设计语言可参考，但医生工作台的复杂度是另一个量级</td>
+                        </tr>
+                        <tr>
+                            <td>Telegram bot 界面层</td>
+                            <td>❌ 无</td>
+                            <td>大陆不可用，全部丢弃</td>
+                        </tr>
+                        <tr>
+                            <td>急救电话设定机制</td>
+                            <td>⚠️ 需改</td>
+                            <td>大陆为 120，设定机制已支持，但紧急处理需从「提示」升级为「中断流程」</td>
+                        </tr>
+                        <tr>
+                            <td>现有部署（境外 VPS）</td>
+                            <td>❌ 无</td>
+                            <td>数据不得出境，须整体迁入境内云</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="section" id="sec11">
+                <h2>1️⃣1️⃣ 尚未确认、需要决策或查证的事项</h2>
+                <p>以下项目会实质影响架构，但目前信息不足以定案：</p>
+                <ol>
+                    <li><strong>是否已有可依托的实体医疗机构？</strong> 这决定整个规划是「有路径」还是「仅为纸上规划」。</li>
+                    <li><strong>目标省市</strong> — 监管平台对接规格、医保接口、首诊试点资格都因地而异。</li>
+                    <li><strong>自营或合作模式</strong> — 自建互联网医院 vs. 接入既有平台，架构复杂度差距极大。</li>
+                    <li><strong>是否涉及药品销售</strong> — 涉及则需额外资质与供应链建设，是另一整条路线。</li>
+                    <li>各省监管平台的具体接入技术规格（需取得目标省份的正式文件）。</li>
+                    <li>北京首诊试点的实施细则与后续是否推广。</li>
+                    <li>医疗责任与保险安排。</li>
+                </ol>
+            </section>
+
+            <section class="section" id="faq">
+                <h2>📚 参考资源</h2>
+                <ul>
+                    <li><a href="https://www.nhc.gov.cn/yzygj/c100068/202203/2072f0e8988249e59d942e1b2a933916.shtml" target="_blank">关于印发互联网诊疗监管细则（试行）的通知 — 国家卫生健康委</a></li>
+                    <li><a href="https://www.hankunlaw.com/portal/article/index/cid/8/id/9368.html" target="_blank">解读《互联网诊疗监管细则（试行）》— 汉坤律师事务所</a></li>
+                    <li><a href="https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_78750.html" target="_blank">不得对首诊患者开展互联网诊疗 — 北京市人民政府</a></li>
+                    <li><a href="https://m.gmw.cn/2026-02/03/content_38575694.htm" target="_blank">突破首诊限制，让互联网诊疗更实用 — 光明网（2026-02）</a></li>
+                    <li><a href="https://www.cn-healthcare.com/articlewm/20251030/content-1659958.html" target="_blank">互联网医院获批的五大关键：资质、平台、人员、制度与监管 — 健康界</a></li>
+                    <li><a href="https://developer.aliyun.com/article/1711395" target="_blank">互联网医院开发系统如何对接医保支付与电子处方平台 — 阿里云开发者社区</a></li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <div class="alert alert-info" style="margin-top: 40px;">
+                <strong>📌 边界说明</strong>：
+                <ul style="margin-top: 10px;">
+                    <li>本文档为规划性质，未变更任何既有代码或部署。</li>
+                    <li>文中法规要点已于 2026-07-29 查证公开资料，但法规与地方细则变动频繁，实际执行前须以主管机关正式文件与当地卫健委要求为准；本文档不构成法律意见。</li>
+                    <li>既有 cdrm-bot 维持现状运行，不受本规划影响。</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>© 2026 线上看诊平台架构规划 | v0.1 | <a href="https://github.com" target="_blank">GitHub</a></p>
+        <p style="margin-top: 10px; font-size: 0.85em;">本文档仅供内部参考与研讨之用，不构成任何法律或医疗建议。</p>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" title="回到顶部">↑</button>
+
+    <script>
+        // Back to top functionality
+        const backToTopBtn = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Smooth scroll for TOC links
+        document.querySelectorAll('.toc-list a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

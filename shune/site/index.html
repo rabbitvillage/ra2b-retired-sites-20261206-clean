@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Sühne 贖罪軍團非官方二次創作檔案：一支自卡恩沃倫灰燼中誕生、以永無止境的服役尋求贖罪的軍團。"
+    />
+    <meta name="theme-color" content="#090a08" />
+    <meta property="og:title" content="Sühne 贖罪軍團｜贖罪者自灰燼中誕生" />
+    <meta
+      property="og:description"
+      content="帝國軍務部封存軍籍：卡恩沃倫八十八年地下戰爭與 Sühne 贖罪軍團成軍史。"
+    />
+    <meta property="og:image" content="assets/art/hero-karnwollen.jpg" />
+    <title>Sühne 贖罪軍團｜贖罪者自灰燼中誕生</title>
+    <link rel="icon" href="assets/suhne-emblem.jpg" />
+    <link rel="preload" as="image" href="assets/art/hero-karnwollen.jpg" />
+    <link rel="preload" as="image" href="assets/suhne-emblem.jpg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-noise" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true">
+      <span id="reading-progress-bar"></span>
+    </div>
+
+    <a class="skip-link" href="index.html#main-content">跳至主要內容</a>
+
+    <header class="site-header" data-header>
+      <a class="archive-brand" href="index.html#top" aria-label="回到檔案封面">
+        <span class="archive-brand__mark" aria-hidden="true"></span>
+        <span>
+          <b>帝國軍務部</b>
+          <small>封存軍籍 · KW-088-S</small>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="archive-nav"
+      >
+        <span aria-hidden="true"></span>
+        <span class="nav-toggle__label">開啟卷宗索引</span>
+      </button>
+
+      <nav class="archive-nav" id="archive-nav" aria-label="卷宗章節">
+        <a href="index.html#origin" data-nav-link>兔裔之鄉</a>
+        <a href="index.html#loyalty" data-nav-link>忠誠審查</a>
+        <a href="index.html#war" data-nav-link>地下戰爭</a>
+        <a href="index.html#verdict" data-nav-link>帝國裁決</a>
+        <a href="index.html#doctrine" data-nav-link>作戰教範</a>
+        <a href="index.html#creed" data-nav-link>軍團信條</a>
+      </nav>
+
+      <div class="archive-status" aria-live="polite">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span id="archive-status-text">檔案已解密</span>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero chapter" id="top" data-section-name="檔案封面">
+        <div class="hero-art" aria-hidden="true">
+          <img
+            src="assets/art/hero-karnwollen.jpg"
+            alt=""
+            width="1672"
+            height="941"
+            fetchpriority="high"
+          />
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy reveal">
+            <p class="eyebrow">
+              <span>機密檔案</span>
+              <span>編號 KW-088-S</span>
+            </p>
+            <p class="hero-kicker">贖罪者自灰燼中誕生</p>
+            <h1>
+              <span class="hero-title-latin">Sühne</span>
+              <span class="hero-title-zh">贖罪軍團</span>
+            </h1>
+            <p class="hero-lede">
+              一支不被承認為人類，卻仍選擇忠於人類帝皇的軍團。
+              他們沒有請求赦免，只請求被允許繼續服役。
+            </p>
+            <blockquote class="hero-oath">
+              <p>「你並未獲得赦免。」</p>
+              <p>「你只是被允許繼續贖罪。」</p>
+            </blockquote>
+            <a class="file-entry" href="index.html#origin">
+              <span>開啟封存軍籍</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+
+          <div class="hero-emblem reveal" style="--delay: 120ms">
+            <div class="hero-emblem__cross" aria-hidden="true"></div>
+            <div class="hero-emblem__frame">
+              <img
+                src="assets/suhne-emblem.jpg"
+                alt="Sühne 軍團軍徽：配戴密封頭盔的兔裔士兵、白色十字與軍團誓言"
+                width="1278"
+                height="1278"
+              />
+            </div>
+            <span class="seal seal--upper">永久服役</span>
+            <span class="seal seal--lower">赦免駁回</span>
+            <p class="hero-emblem__caption">
+              軍團印記 · 卡恩沃倫地下戰爭時期制式
+            </p>
+          </div>
+        </div>
+
+        <dl class="dossier-strip reveal" style="--delay: 220ms">
+          <div>
+            <dt>母星</dt>
+            <dd>卡恩沃倫</dd>
+          </div>
+          <div>
+            <dt>帝國分類</dt>
+            <dd>可容忍亞人支系</dd>
+          </div>
+          <div>
+            <dt>成軍原因</dt>
+            <dd>永久贖罪服役</dd>
+          </div>
+          <div>
+            <dt>擅長戰法</dt>
+            <dd>坑道 · 圍城 · 消耗</dd>
+          </div>
+          <div>
+            <dt>赦免狀態</dt>
+            <dd class="status-denied">無限期駁回</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section
+        class="chapter origin-section"
+        id="origin"
+        data-section-name="兔裔之鄉"
+      >
+        <div class="chapter-heading reveal">
+          <p class="chapter-index">卷一 · 起源紀錄</p>
+          <h2>兔裔之鄉</h2>
+          <p class="chapter-summary">
+            卡恩沃倫並未孕育怪物。它只迫使人類改變，直到帝國不再願意看見他們原本的模樣。
+          </p>
+        </div>
+
+        <div class="origin-layout">
+          <figure class="planet-file reveal">
+            <div class="planet-file__label planet-file__label--surface">
+              <span>地表</span>
+              毒性風暴 · 不可居住
+            </div>
+            <div class="planet-file__label planet-file__label--hive">
+              <span>地下 3.8 公里</span>
+              巢穴都市群
+            </div>
+            <div class="planet-file__label planet-file__label--core">
+              <span>深層</span>
+              地熱鑽井與採礦炸藥
+            </div>
+            <div class="planet-cutaway">
+              <img
+                src="assets/art/karnwollen-cutaway.jpg"
+                alt="卡恩沃倫地殼剖面：毒性風暴之下，礦井與巢穴都市一路深入地熱鑽井"
+                width="1254"
+                height="1254"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              卡恩沃倫地殼剖面 · 大崩塌前最後一份可辨識測繪資料
+            </figcaption>
+          </figure>
+
+          <div class="prose-column reveal" style="--delay: 100ms">
+            <p class="lead">
+              Sühne軍團的祖先，是大遠征以前失落的人類殖民者。他們定居於地下礦業世界
+              <strong>卡恩沃倫</strong>，一顆地表長年被毒性風暴籠罩的行星。
+            </p>
+            <p>
+              人類只能生活在深達數公里的巢穴都市。為適應黑暗、低氧與狹窄坑道，殖民者曾對自身進行大規模基因改造。他們獲得異常靈敏的聽覺、適合跳躍與挖掘的強健下肢，以及能協助散熱並感知震動的修長耳部。
+            </p>
+            <p>
+              數千年後，當帝國重新發現卡恩沃倫，那裡的居民早已不再具有標準人類的外貌。帝國學者暫時將他們歸類為可容忍的亞人支系；教會與部分審判官，卻拒絕承認這項分類。
+            </p>
+
+            <div class="classification-note">
+              <span class="classification-note__code">分類附註 17-C</span>
+              <p>在帝國的官方文件中，他們是亞人。</p>
+              <p class="classification-note__verdict">
+                在帝國士兵的口中，他們仍是異形。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter loyalty-section"
+        id="loyalty"
+        data-section-name="忠誠審查"
+      >
+        <div class="chapter-heading chapter-heading--split reveal">
+          <div>
+            <p class="chapter-index">卷二 · 忠誠審查</p>
+            <h2>不被承認的忠誠</h2>
+          </div>
+          <p class="chapter-summary">
+            他們繳納礦產、勞工與生命，只為證明基因的偏差尚未腐化靈魂。然而帝國從未真正承認他們。
+          </p>
+        </div>
+
+        <div class="judgment-grid">
+          <article class="judgment-card reveal">
+            <div class="judgment-card__head">
+              <span>帝國學者院</span>
+              <span class="approval-mark">暫准</span>
+            </div>
+            <h3>可容忍亞人支系</h3>
+            <p>
+              基因變異具環境適應依據。建議保留徵用資格，持續課徵礦產與兵員什一稅。
+            </p>
+            <p class="redaction">
+              <span>血統純潔性覆核結果</span>
+              <i aria-label="內容已刪節"></i>
+            </p>
+          </article>
+
+          <article
+            class="judgment-card judgment-card--hostile reveal"
+            style="--delay: 100ms"
+          >
+            <div class="judgment-card__head">
+              <span>教會與審判庭異議</span>
+              <span class="approval-mark approval-mark--denied">拒認</span>
+            </div>
+            <h3>疑似異形污染</h3>
+            <p>
+              形貌偏差已超出可信人類界線。忠誠不得推定，只能由持續服役與可計量之犧牲證明。
+            </p>
+            <p class="margin-note">「需要他們，不代表必須接納他們。」</p>
+          </article>
+        </div>
+
+        <div class="rebellion-record reveal">
+          <div class="rebellion-record__number" aria-hidden="true">01</div>
+          <div class="rebellion-record__copy">
+            <p class="record-label">第一次贖罪宣言 · 伊莎·馮·哈爾特元帥</p>
+            <p class="rebellion-context">
+              數百年後，卡恩沃倫總督宣布脫離帝國。許多巢穴都市將叛亂視為遲來的解放；仍有一部分兔裔士兵拒絕服從。
+            </p>
+            <figure class="narrative-art narrative-art--declaration">
+              <img
+                src="assets/art/first-declaration.jpg"
+                alt="伊莎·馮·哈爾特元帥在地下巢穴廣場向礦工、士兵、技師與教士發表第一次贖罪宣言"
+                width="1693"
+                height="929"
+                loading="lazy"
+              />
+              <figcaption>第一次贖罪宣言 · 首都巢穴廣場重建影像</figcaption>
+            </figure>
+            <blockquote class="declaration">
+              <p>「我們的形貌並非自己的選擇。」</p>
+              <p>「我們的忠誠卻是。」</p>
+              <p>
+                「帝國可以憎恨我們，可以否認我們，甚至可以在戰爭結束後處決我們。」
+              </p>
+              <p>「但它不能使背叛成為正義。」</p>
+            </blockquote>
+            <p class="formation-note">
+              她召集仍忠於帝皇的礦工、士兵、技師與教士，建立最初的
+              <strong>Sühne戰鬥群</strong>。這個名稱並不是榮譽。
+            </p>
+            <p class="atonement-word">它的意思是：<b>贖罪。</b></p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter war-section"
+        id="war"
+        data-section-name="地下戰爭"
+      >
+        <div class="war-backdrop" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="chapter-heading chapter-heading--light reveal">
+          <p class="chapter-index">卷三 · 行星內戰</p>
+          <div class="war-title-row">
+            <p class="war-number">88</p>
+            <div>
+              <h2>八十八年的地下戰爭</h2>
+              <p class="chapter-summary">
+                沒有開闊平原，沒有清晰前線。每一條通風管道、每一座礦井、每一面牆，都是戰場。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="narrative-art narrative-art--war reveal">
+          <img
+            src="assets/art/underground-war.jpg"
+            alt="Sühne 忠誠派士兵穿越充滿毒氣、積水與斷裂支柱的地下鐵路坑道"
+            width="1829"
+            height="860"
+            loading="lazy"
+          />
+          <figcaption>第三十九年 · 第七地下鐵路戰線 · 影像來源不明</figcaption>
+        </figure>
+
+        <ol class="war-timeline" aria-label="卡恩沃倫地下戰爭進程">
+          <li class="reveal">
+            <span class="war-year">第 01 年</span>
+            <div>
+              <h3>巢穴都市響應叛亂</h3>
+              <p>叛軍掌握大多數人口、地下鐵路與工業設施。</p>
+            </div>
+          </li>
+          <li class="reveal" style="--delay: 60ms">
+            <span class="war-year">第 17 年</span>
+            <div>
+              <h3>前線沉入地殼</h3>
+              <p>忠誠派依靠殘存軍械庫、礦坑炸藥與少量古老武器作戰。</p>
+            </div>
+          </li>
+          <li class="reveal" style="--delay: 120ms">
+            <span class="war-year">第 39 年</span>
+            <div>
+              <h3>毒氣成為季節</h3>
+              <p>礦井被灌入毒氣。部隊在封閉坑道中等待數月，只為一次伏擊。</p>
+            </div>
+          </li>
+          <li class="reveal" style="--delay: 180ms">
+            <span class="war-year">第 61 年</span>
+            <div>
+              <h3>地熱鑽井武裝化</h3>
+              <p>深層採礦設施被改造成足以摧毀整個巢穴群的行星級武器。</p>
+            </div>
+          </li>
+          <li class="reveal" style="--delay: 240ms">
+            <span class="war-year">第 88 年</span>
+            <div>
+              <h3>最後一座叛軍巢穴陷落</h3>
+              <p>
+                忠誠派取得勝利。他們保住的，只剩一顆由毒氣、灰燼與墳墓構成的死星。
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <article class="collapse-order reveal">
+          <div class="collapse-order__stamp">命令已執行</div>
+          <p class="record-label">最終命令 · 大崩塌</p>
+          <h3>忠誠派引爆了自己的世界。</h3>
+          <figure class="narrative-art narrative-art--collapse">
+            <img
+              src="assets/art/great-collapse.jpg"
+              alt="地熱炸藥引爆後，地下都市崩入熔岩與斷裂的礦坑深淵"
+              width="1774"
+              height="887"
+              loading="lazy"
+            />
+            <figcaption>大崩塌 · 地殼震動記錄第 88-4 號重建影像</figcaption>
+          </figure>
+          <div class="collapse-order__grid">
+            <div>
+              <p>
+                伊莎元帥下令引爆遍布行星地殼的深層採礦炸藥與地熱鑽井。大片地下都市被封死，熔岩灌入交通隧道，毒氣與輻射沿著通風系統蔓延。
+              </p>
+              <p>數十億叛軍、平民與忠誠派士兵，一同被埋葬於岩層之下。</p>
+            </div>
+            <blockquote>
+              <p>「一個死去的忠誠世界，</p>
+              <p>仍勝過一個存活的叛逆世界。」</p>
+              <cite>— 伊莎·馮·哈爾特元帥</cite>
+            </blockquote>
+          </div>
+        </article>
+      </section>
+
+      <section
+        class="chapter verdict-section"
+        id="verdict"
+        data-section-name="帝國裁決"
+      >
+        <div class="chapter-heading reveal">
+          <p class="chapter-index">卷四 · 軌道接觸紀錄</p>
+          <h2>他們沒有請求赦免</h2>
+          <p class="chapter-summary">
+            帝國艦隊預期會遭遇抵抗。行星軌道上收到的第一則訊息，卻是一份等待裁決的自白。
+          </p>
+        </div>
+
+        <div class="transmission reveal">
+          <div class="transmission__header">
+            <span>來源：卡恩沃倫地表</span>
+            <span>訊號：低功率 · 重複播送</span>
+            <span>驗證：可信</span>
+          </div>
+          <div class="transmission__body">
+            <span class="transmission__cursor" aria-hidden="true"></span>
+            <p>「叛亂已被終結。」</p>
+            <p>「世界已被淨化。」</p>
+            <p>「倖存者等待帝皇的裁決。」</p>
+          </div>
+        </div>
+
+        <div class="arrival-layout">
+          <div class="arrival-visual reveal">
+            <div class="arrival-visual__image">
+              <img
+                src="assets/art/imperial-arrival.jpg"
+                alt="帝國官員自登陸坡道俯視數十萬名在焦黑巢穴出口外整齊列隊的兔裔倖存者"
+                width="1672"
+                height="941"
+                loading="lazy"
+              />
+            </div>
+            <p>數十萬名倖存者整齊排列於焦黑的巢穴出口。</p>
+            <dl>
+              <div>
+                <dt>姓名</dt>
+                <dd>已放棄</dd>
+              </div>
+              <div>
+                <dt>識別</dt>
+                <dd>僅保留編號</dd>
+              </div>
+              <div>
+                <dt>武裝狀態</dt>
+                <dd>解除</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="petition reveal" style="--delay: 100ms">
+            <p class="record-label">伊莎元帥唯一請求</p>
+            <blockquote>
+              <p>「不要赦免我們。」</p>
+              <p>「讓我們服役。」</p>
+              <p>「讓我們用每一代人的鮮血，證明形貌不能決定忠誠。」</p>
+            </blockquote>
+            <p>
+              帝國接受了這項請求。並非因為仁慈，而是因為卡恩沃倫倖存者展現出近乎病態的紀律、耐受力與服從性。
+            </p>
+          </div>
+        </div>
+
+        <div class="decree reveal">
+          <div class="decree__seal" aria-hidden="true">
+            <span>准</span>
+          </div>
+          <div>
+            <p class="record-label">帝國軍務部最終編制命令</p>
+            <h3>Sühne贖罪軍團</h3>
+            <ul>
+              <li>永久服役</li>
+              <li>禁止解除編制</li>
+              <li>禁止恢復原有姓名</li>
+              <li>赦免申請無限期駁回</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter doctrine-section"
+        id="doctrine"
+        data-section-name="作戰教範"
+      >
+        <div class="chapter-heading chapter-heading--split reveal">
+          <div>
+            <p class="chapter-index">卷五 · 軍務部戰術附錄</p>
+            <h2>永遠無法償還的債務</h2>
+          </div>
+          <p class="chapter-summary">
+            Sühne士兵不將死亡視為榮耀，也不將犧牲視為勝利。死亡只是債務的一次小額償還。
+          </p>
+        </div>
+
+        <div class="doctrine-layout">
+          <figure class="helmet-file reveal">
+            <div class="helmet-file__image">
+              <img
+                src="assets/suhne-emblem.jpg"
+                alt="Sühne 軍徽中的兔裔密封頭盔特寫"
+                width="1278"
+                height="1278"
+              />
+            </div>
+            <span class="helmet-note helmet-note--ears"
+              >裝甲耳套<br />震動接收結構</span
+            >
+            <span class="helmet-note helmet-note--mask"
+              >密封呼吸系統<br />毒害環境適用</span
+            >
+            <span class="helmet-note helmet-note--seal"
+              >無姓名識別<br />僅留軍籍編號</span
+            >
+            <figcaption>制式密封頭盔 · 感知器官防護構造</figcaption>
+          </figure>
+
+          <div class="doctrine-copy reveal" style="--delay: 100ms">
+            <p class="lead">
+              他們擅長坑道戰、圍城戰、毒害環境作戰與長期消耗戰。
+            </p>
+            <p>
+              他們能在普通人無法忍受的狹窄空間中保持數日靜止，也能透過地面與牆壁的細微震動判斷敵軍位置。修長耳部不是裝飾，而是必須被裝甲保護的重要感知器官。
+            </p>
+            <blockquote class="tactical-quote">
+              「當敵人發現第一條隧道時，另外三條往往已抵達戰壕下方。」
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="doctrine-grid">
+          <article class="doctrine-card reveal">
+            <span>01</span>
+            <h3>坑道滲透</h3>
+            <p>從敵軍視線之外接近，在戰壕與堡壘正下方完成包圍。</p>
+          </article>
+          <article class="doctrine-card reveal" style="--delay: 70ms">
+            <span>02</span>
+            <h3>圍城與反圍城</h3>
+            <p>將城市視為可被鑽穿的岩層，而不是不可跨越的防線。</p>
+          </article>
+          <article class="doctrine-card reveal" style="--delay: 140ms">
+            <span>03</span>
+            <h3>毒害環境作戰</h3>
+            <p>在低氧、毒氣、輻射與極端狹窄空間中維持長期行動。</p>
+          </article>
+          <article class="doctrine-card reveal" style="--delay: 210ms">
+            <span>04</span>
+            <h3>靜默消耗</h3>
+            <p>數日靜止並非等待，而是讓敵軍在不知不覺中耗盡時間。</p>
+          </article>
+        </div>
+
+        <figure class="narrative-art narrative-art--doctrine reveal">
+          <img
+            src="assets/art/tunnel-doctrine.jpg"
+            alt="敵軍戰壕下方，多支 Sühne 坑道分隊同時監聽、鑽掘、支撐坑道並安置炸藥"
+            width="1536"
+            height="1024"
+            loading="lazy"
+          />
+          <figcaption>坑道滲透教範 · 四線並進與震動監聽示例</figcaption>
+        </figure>
+
+        <div class="initiation reveal">
+          <p class="record-label">新兵成軍儀式</p>
+          <p>每一名新兵都會放棄原有姓名，並聽見教士宣讀：</p>
+          <blockquote>
+            <p>「你並未獲得赦免。」</p>
+            <p>「你只是被允許繼續贖罪。」</p>
+          </blockquote>
+        </div>
+      </section>
+
+      <section
+        class="chapter creed-section"
+        id="creed"
+        data-section-name="軍團信條"
+      >
+        <div class="creed-cross" aria-hidden="true"></div>
+        <div class="creed-content">
+          <p class="chapter-index reveal">最終卷 · 永久誓言</p>
+          <h2 class="reveal">軍團信條</h2>
+
+          <div class="creed-emblem reveal">
+            <img
+              src="assets/suhne-emblem.jpg"
+              alt="Sühne 贖罪軍團完整軍徽與誓言"
+              width="1278"
+              height="1278"
+            />
+          </div>
+
+          <div class="creed-text reveal">
+            <p>
+              徽章保留卡恩沃倫地下戰爭時期的密封頭盔，以及象徵審判與苦難的白色十字。
+            </p>
+            <p>
+              緞帶上的
+              <strong>Sühne</strong> 不是軍團的故鄉，也不是某位英雄的名字。
+            </p>
+            <p class="creed-command">它既是命令，也是判決。</p>
+          </div>
+
+          <blockquote class="final-oath reveal">
+            <span>哪怕身為異形，</span>
+            <span>我們依然忠誠，</span>
+            <span>渴望贖罪。</span>
+          </blockquote>
+
+          <p class="unending reveal">
+            只要Sühne軍團仍有一名士兵活著，<br />
+            他們的贖罪就不算完成。
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <p class="footer-title">Sühne贖罪軍團 · 非官方二次創作檔案</p>
+        <p>
+          本站為《戰錘40,000》世界觀之非官方二次創作，與原著權利方無隸屬、授權或合作關係。
+        </p>
+      </div>
+      <a href="index.html#top">返回檔案封面 ↑</a>
+    </footer>
+  </body>
+</html>

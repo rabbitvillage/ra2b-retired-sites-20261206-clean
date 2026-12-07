@@ -1,0 +1,99 @@
+{
+ "worker": "rcss-backup-panel",
+ "hostname": "backuplook.example.com",
+ "archived_on": "2026-12-06",
+ "settings": {
+  "placement": {},
+  "compatibility_date": "2026-08-24",
+  "compatibility_flags": [],
+  "usage_model": "standard",
+  "tags": [],
+  "tail_consumers": [],
+  "logpush": false,
+  "observability": {
+   "enabled": true,
+   "head_sampling_rate": 1,
+   "redact_query_string": false,
+   "logs": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "persist": true,
+    "invocation_logs": false
+   },
+   "traces": {
+    "enabled": false,
+    "persist": true,
+    "head_sampling_rate": 1
+   }
+  },
+  "annotations": {
+   "workers/triggered_by": "version_upload"
+  },
+  "bindings": [
+   {
+    "name": "ASSETS",
+    "type": "assets"
+   },
+   {
+    "name": "BOOTSTRAP_RECORD_V1",
+    "type": "secret_text"
+   },
+   {
+    "name": "BOOTSTRAP_RECORD_V2",
+    "type": "secret_text"
+   },
+   {
+    "name": "CSRF_HMAC_KEY_V1",
+    "type": "secret_text"
+   },
+   {
+    "database_id": "YOUR_D1_DATABASE_ID_HERE",
+    "id": "YOUR_D1_DATABASE_ID_HERE",
+    "name": "DB",
+    "type": "d1"
+   },
+   {
+    "name": "LOGIN_RATE_LIMITER",
+    "namespace_id": "1001",
+    "simple": {
+     "limit": 10,
+     "period": 60
+    },
+    "type": "ratelimit"
+   },
+   {
+    "name": "PASSWORD_PEPPER_V1",
+    "type": "secret_text"
+   },
+   {
+    "name": "PASSWORD_PEPPER_V2",
+    "type": "secret_text"
+   },
+   {
+    "name": "RATE_HMAC_KEY_V1",
+    "type": "secret_text"
+   },
+   {
+    "environment": "production",
+    "name": "RUNNER",
+    "service": "rcss-backup-runner",
+    "type": "service"
+   },
+   {
+    "name": "SESSION_HMAC_KEY_V1",
+    "type": "secret_text"
+   },
+   {
+    "name": "VPS_STATUS_TOKEN",
+    "type": "secret_text"
+   }
+  ]
+ },
+ "schedules": {
+  "schedules": []
+ },
+ "workers_dev_subdomain": {
+  "enabled": false,
+  "previews_enabled": false
+ }
+}

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>兔工队看板 · 5 分钟上手</title>
+<meta name="description" content="写给第一次用 Trello 的你：不用背，也不会弄坏。5 分钟学会用兔工队看板。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131519" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --bg:#FAF8F4;--bg-2:#F2EEE6;--surface:#FFFFFF;--surface-2:#FCFBF8;
+  --text:#1E2227;--text-2:#46505D;--muted:#6B7380;
+  --line:#E9E4DB;--line-strong:#D8D0C2;
+  --accent:#2E7D6B;--accent-hover:#276B5C;--accent-ink:#FFFFFF;--accent-soft:#E1F0EB;--accent-text:#1E5E50;
+  --warm:#D9733A;--warm-soft:#FCEADB;--pink-soft:#FBE4E9;--mint-soft:#DFF2EB;
+  --l-green:#4BCE97;--l-yellow:#F5CD47;--l-orange:#FEA362;--l-red:#F87168;--l-purple:#9F8FEF;--l-blue:#579DFF;--l-ink:#172B4D;
+  --shadow-sm:0 1px 2px rgba(30,34,39,.06),0 1px 1px rgba(30,34,39,.04);
+  --shadow-md:0 10px 24px -12px rgba(30,34,39,.22),0 2px 6px -2px rgba(30,34,39,.08);
+  --shadow-lg:0 22px 44px -18px rgba(30,34,39,.35),0 6px 12px -6px rgba(30,34,39,.12);
+  --r-lg:20px;--r:14px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#131519;--bg-2:#1A1D22;--surface:#1D2026;--surface-2:#23272E;
+    --text:#ECEDEF;--text-2:#C4C9D1;--muted:#9BA2AD;
+    --line:#2C3139;--line-strong:#3A414C;
+    --accent:#5CC2A6;--accent-hover:#74CFB5;--accent-ink:#0D1A16;--accent-soft:#1A332D;--accent-text:#8EDBC5;
+    --warm:#F0A06B;--warm-soft:#3A2A1F;--pink-soft:#3A2329;--mint-soft:#18302A;
+    --l-ink:#0F1520;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.45);
+    --shadow-md:0 12px 28px -14px rgba(0,0,0,.7),0 2px 6px -2px rgba(0,0,0,.4);
+    --shadow-lg:0 24px 48px -18px rgba(0,0,0,.8);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+a{color:var(--accent-text);text-underline-offset:3px}
+b,strong{font-weight:650}
+h1,h2,h3{line-height:1.3;margin:0;letter-spacing:.01em}
+p{margin:0}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 24px}
+@media (max-width:520px){.wrap{padding:0 16px}}
+.muted{color:var(--muted)}
+.p{color:var(--text-2)}
+
+/* ---------- 顶部进度条 ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform 260ms var(--ease-out)}
+.topbar.show{transform:none}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;font-size:14px}
+.tb-brand{font-weight:700;white-space:nowrap}
+.tb-step{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid transparent;font:inherit;font-size:16px;font-weight:650;line-height:1;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform 160ms var(--ease-out),background-color 200ms ease,border-color 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow-sm)}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--line-strong)}
+.btn-lg{min-height:54px;padding:0 30px;font-size:17px}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost:hover{border-color:var(--muted)}
+  .roadmap a:hover,.role:hover,.check:hover{border-color:var(--line-strong)}
+}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:2px}
+
+/* ---------- 开场 ---------- */
+.hero{position:relative;isolation:isolate;padding:56px 0 8px;text-align:center}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(38% 58% at 26% 28%,var(--pink-soft),transparent 72%),radial-gradient(42% 62% at 76% 24%,var(--mint-soft),transparent 72%)}
+.mascot{width:88px;height:88px;margin:0 auto 18px;display:grid;place-items:center;font-size:48px;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-md)}
+@media (prefers-reduced-motion:no-preference){.mascot span{display:inline-block;animation:float 3.6s ease-in-out infinite}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.eyebrow{font-size:14px;color:var(--muted);letter-spacing:.14em;margin-bottom:6px}
+.hero h1{font-size:clamp(30px,7.4vw,46px);font-weight:800;letter-spacing:.02em}
+.lead{margin:14px auto 0;max-width:28em;color:var(--text-2);font-size:clamp(16px,3.9vw,18px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+.pills{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pills li{font-size:13.5px;color:var(--text-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+/* ---------- 先放心 ---------- */
+.calm{margin-top:36px}
+.calm-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px 8px;box-shadow:var(--shadow-sm)}
+.calm-title{font-size:18px;margin-bottom:6px}
+.calm-list{list-style:none;margin:0;padding:0}
+.calm-list li{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px dashed var(--line)}
+.calm-list li:first-child{border-top:0}
+.calm-list .ico{flex:none;width:42px;height:42px;display:grid;place-items:center;font-size:20px;background:var(--bg-2);border-radius:13px}
+.calm-list p{color:var(--text-2);font-size:15.5px;line-height:1.6}
+.calm-list b{display:block;color:var(--text);font-size:16.5px;margin-bottom:1px}
+
+/* ---------- 学习路线 ---------- */
+.roadmap{margin-top:28px}
+.roadmap>p{font-size:14px;color:var(--muted);margin-bottom:10px}
+.roadmap ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.roadmap a{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.5;-webkit-tap-highlight-color:transparent;transition:transform 160ms var(--ease-out),border-color 200ms ease}
+.roadmap a:active{transform:scale(.97)}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:800;line-height:1}
+
+/* ---------- 每一步 ---------- */
+.step{padding-top:68px}
+.step-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.step-badge{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:21px;box-shadow:var(--shadow-sm)}
+.step h2{font-size:clamp(22px,5.2vw,27px);font-weight:750}
+.step-time{font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.step-lead{color:var(--text-2);margin-bottom:16px}
+.sub{font-size:19px;font-weight:750;margin:34px 0 12px}
+.aside{margin-top:14px;font-size:14.5px;color:var(--muted)}
+
+/* 第 1 步：三块拼图 */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.tile figcaption{font-size:14.5px;line-height:1.55;color:var(--text-2)}
+.tile figcaption b{display:block;font-size:17px;color:var(--text);margin-bottom:2px}
+.art{height:84px;border-radius:10px;background:var(--bg-2);display:flex;gap:6px;padding:9px}
+.art i{flex:1;position:relative;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.art i::before,.art i::after{content:"";position:absolute;left:5px;right:5px;height:11px;border-radius:3px;background:var(--l-yellow)}
+.art i::before{top:7px}
+.art i::after{top:23px;background:var(--l-green)}
+.art i:nth-child(2)::after{background:var(--l-blue)}
+.art i:nth-child(3)::after{display:none}
+.art-list i{opacity:.35}
+.art-list i.on{opacity:1;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.art-card{justify-content:center;align-items:center}
+.art-card i{flex:none;width:64px;height:52px;border:0;border-radius:4px;background:#FFE7A0;transform:rotate(-4deg);box-shadow:var(--shadow-md)}
+.art-card i::before{top:13px;left:9px;right:9px;height:4px;background:rgba(23,43,77,.35)}
+.art-card i::after{display:block !important;top:23px;left:9px;right:22px;height:4px;background:rgba(23,43,77,.22)}
+@media (max-width:600px){
+  .trio{grid-template-columns:1fr;gap:10px}
+  .tile{flex-direction:row;align-items:center;gap:14px;padding:12px}
+  .art{flex:none;width:108px;height:74px}
+}
+
+/* 第 1 步：卡片构造 */
+.anatomy{margin-top:16px;display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:18px 22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.anatomy-title{grid-column:1/-1;font-weight:700;font-size:15px;color:var(--muted)}
+.mock-card{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;box-shadow:var(--shadow-md)}
+.mock-title{font-size:15.5px;font-weight:600;margin:8px 0 10px}
+.mock-meta{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink-soft);font-size:15px;line-height:1}
+.mock-meta .avatar{margin-left:auto}
+.mk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--warm);color:#fff;font-size:11px;font-weight:800;line-height:1;vertical-align:middle;margin-left:4px}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.notes li{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.55;color:var(--text-2)}
+.notes .mk{flex:none;margin:0;transform:translateY(2px)}
+.notes b{color:var(--text)}
+@media (max-width:600px){.anatomy{grid-template-columns:1fr;padding:16px}}
+
+/* 第 2 步：五站 */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative}
+.flow::before{content:"";position:absolute;left:10%;right:10%;top:24px;height:2px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 12px)}
+.flow li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.flow .em{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;font-size:22px;line-height:1;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.flow b{font-size:15px;margin-top:8px;line-height:1.3}
+.flow small{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+@media (max-width:420px){
+  .flow .em{width:42px;height:42px;font-size:19px;border-radius:13px}
+  .flow::before{top:21px}
+  .flow b{font-size:13.5px}
+  .flow small{font-size:11.5px}
+}
+
+/* 第 2 步：练习区 */
+.sandbox{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-sm)}
+.sb-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px}
+.sb-tag{font-size:12.5px;font-weight:800;color:var(--warm);background:var(--warm-soft);border-radius:999px;padding:3px 10px;letter-spacing:.06em}
+.sb-hint{font-size:14px;color:var(--muted)}
+.mini-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px;background:var(--bg-2);border-radius:14px}
+.col{display:flex;flex-direction:column;min-height:170px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
+.col-title{font-size:13px;font-weight:700;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;margin-bottom:8px}
+.col.is-current{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.col.is-over{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.slot{flex:1;display:flex;align-items:flex-start;min-width:0}
+.p-card{position:relative;width:100%;padding:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+.p-card.dragging{cursor:grabbing;box-shadow:var(--shadow-lg);z-index:5}
+.p-card p{font-size:13px;line-height:1.45;font-weight:600;margin:6px 0}
+.p-meta{display:flex;justify-content:flex-end}
+.p-card .avatar{width:22px;height:22px;font-size:12px}
+.p-card .chip{height:18px;font-size:11px;padding:0 6px}
+.caption{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--accent-soft);min-height:116px}
+.cap-title{font-weight:750;color:var(--accent-text);font-size:16px;line-height:1.5}
+.cap-body{font-size:15.5px;line-height:1.65;margin-top:4px}
+.cap-who{font-size:14px;color:var(--text-2);margin-top:6px}
+.sb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:14px}
+.dots{display:flex;gap:7px;margin-left:auto}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);transition:background-color 200ms ease,transform 200ms var(--ease-out)}
+.dots i.on{background:var(--accent);transform:scale(1.3)}
+.sb-tip{margin-top:12px;font-size:14px;color:var(--muted)}
+@media (max-width:640px){
+  .sandbox{padding:12px}
+  .mini-board{grid-template-columns:1fr;gap:6px;padding:6px}
+  .col{flex-direction:row;align-items:center;gap:10px;min-height:0;padding:6px 8px}
+  .col-title{flex:none;width:80px;margin:0}
+  .slot{min-height:56px;align-items:center}
+  .p-card{display:flex;align-items:center;gap:8px;padding:7px 8px}
+  .p-card p{flex:1;margin:0}
+  .caption{min-height:136px}
+}
+
+/* 第 3 步：三个动作 */
+.acts{display:grid;gap:12px}
+.act{display:grid;grid-template-columns:52px 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.act-ico{grid-row:span 3;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:24px;line-height:1;background:var(--bg-2)}
+.act h3{font-size:17.5px;align-self:center}
+.act p{font-size:15.5px;line-height:1.65;color:var(--text-2)}
+.act .note{font-size:14px;color:var(--muted)}
+kbd{font:inherit;font-size:.92em;padding:0 6px;border-radius:6px;border:1px solid var(--line-strong);border-bottom-width:2px;background:var(--surface-2)}
+.callout{margin-top:14px;padding:13px 16px;border-radius:12px;background:var(--warm-soft);font-size:15.5px;line-height:1.65}
+
+/* 第 4 步：角色 */
+.roles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.role{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 4px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 160ms var(--ease-out),border-color 200ms ease,background-color 200ms ease,box-shadow 200ms ease}
+.role:active{transform:scale(.97)}
+.r-ava{font-size:26px;line-height:1.25}
+.r-name{font-size:15px;font-weight:750;line-height:1.35}
+.r-job{font-size:12px;color:var(--muted);line-height:1.3}
+.role[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.role-panel{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.rp-head{display:flex;align-items:center;gap:12px}
+.rp-ava{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;font-size:28px;line-height:1;background:var(--bg-2)}
+.rp-name{font-size:19px;font-weight:800;line-height:1.3}
+.rp-job{font-size:14px;color:var(--muted);line-height:1.4}
+.rp-intro{margin-top:14px;font-size:15.5px;color:var(--text-2)}
+.rp-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:s}
+.rp-steps li{counter-increment:s;position:relative;padding-left:36px;font-size:15.5px;line-height:1.65;color:var(--text-2)}
+.rp-steps li b{color:var(--text)}
+.rp-steps li::before{content:counter(s);position:absolute;left:0;top:1px;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:800;line-height:1}
+.rp-labels{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+@media (max-width:560px){.roles{grid-template-columns:repeat(3,minmax(0,1fr))}.role-panel{padding:16px}}
+
+/* 第 5 步：标签和规矩 */
+.chip{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:5px;font-size:13px;font-weight:700;line-height:1;color:var(--l-ink);white-space:nowrap}
+.c-green{background:var(--l-green)}.c-yellow{background:var(--l-yellow)}.c-orange{background:var(--l-orange)}
+.c-red{background:var(--l-red)}.c-purple{background:var(--l-purple)}.c-blue{background:var(--l-blue)}
+.labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lab{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.lab .chip{flex:none;min-width:86px}
+.lab span:last-child{font-size:14.5px;line-height:1.5;color:var(--text-2)}
+@media (max-width:520px){.labels{grid-template-columns:1fr}}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:14px 16px 14px 58px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15.5px;line-height:1.65;color:var(--text-2)}
+.rules li::before{content:counter(r);position:absolute;left:16px;top:15px;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--warm-soft);color:var(--warm);font-size:14px;font-weight:800;line-height:1}
+.rules b{display:block;font-size:16.5px;color:var(--text)}
+
+/* ---------- 现在开始 ---------- */
+.go{margin-top:76px}
+.go-box{background:linear-gradient(165deg,var(--accent-soft),var(--surface) 72%);border:1px solid var(--line);border-radius:24px;padding:30px 22px;text-align:center}
+.go h2{font-size:clamp(24px,5.6vw,30px);font-weight:800}
+.go .p{margin-top:6px}
+.checks{list-style:none;margin:20px auto;padding:0;max-width:520px;display:grid;gap:10px;text-align:left}
+.check{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 160ms var(--ease-out),border-color 200ms ease}
+.check:active{transform:scale(.98)}
+.check input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.box{flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:1px;border-radius:8px;border:2px solid var(--line-strong);transition:background-color 200ms ease,border-color 200ms ease}
+.box::after{content:"";width:11px;height:6px;border:solid var(--accent-ink);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg) scale(.85);opacity:0;transition:opacity 160ms ease,transform 220ms var(--ease-out)}
+.check input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.check input:checked+.box::after{opacity:1;transform:translateY(-1px) rotate(-45deg) scale(1)}
+.check .t{font-size:15.5px;line-height:1.6;color:var(--text-2)}
+.check .t b{color:var(--text)}
+.check:has(input:checked){border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.done-msg{max-width:520px;margin:0 auto 18px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);font-weight:700}
+.mobile-tip{margin-top:16px;font-size:14px;color:var(--muted)}
+
+/* ---------- 常见问题 ---------- */
+.faq{margin-top:72px}
+.faq h2{font-size:clamp(22px,5.2vw,26px);font-weight:800;margin-bottom:14px}
+.qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.qa details+details{border-top:1px solid var(--line)}
+.qa summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 18px;font-weight:650;font-size:16px;line-height:1.5;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform 200ms var(--ease-out)}
+.qa details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.qa details p{padding:0 18px 16px;font-size:15.5px;line-height:1.7;color:var(--text-2)}
+@media (prefers-reduced-motion:no-preference){.qa details[open] p{animation:qa-in 240ms var(--ease-out)}}
+@keyframes qa-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- 结尾 ---------- */
+.foot{margin-top:72px;padding-bottom:calc(64px + env(safe-area-inset-bottom));text-align:center}
+.motto{font-size:clamp(18px,4.6vw,22px);line-height:1.65;color:var(--text-2)}
+.motto b{color:var(--text);font-weight:800}
+.fine{margin-top:16px;font-size:13.5px;color:var(--muted)}
+
+/* ---------- 进场与彩带 ---------- */
+/* 跟着滚动淡入：纯 CSS，不支持的浏览器直接全部显示，永远不会出现空白 */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .calm-box,.roadmap ol,.step-head,.step-lead,.trio,.anatomy,.flow,.sandbox,.act,.callout,.roles,.labels,.rules,.go-box,.qa,.motto{animation:fx-in linear both;animation-timeline:view();animation-range:entry 0px entry 140px}
+  }
+}
+@keyframes fx-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.confetti{position:fixed;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:60}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar" aria-hidden="true">
+  <div class="topbar-in wrap">
+    <span class="tb-brand">🐰 兔工队看板教程</span>
+    <span class="tb-step" id="tbStep"></span>
+  </div>
+  <div class="progress"><span id="progressBar"></span></div>
+</div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="mascot" aria-hidden="true"><span>🐰</span></div>
+    <p class="eyebrow">兔子村 · 兔工队</p>
+    <h1>5 分钟，学会用<br>兔工队看板</h1>
+    <p class="lead">写给第一次用 Trello 的你。<br>不用背，也不会弄坏，跟着往下看就好。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="index.html#s1">开始学 <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-ghost" href="https://trello.com/b/EXAMPLE/board" target="_blank" rel="noopener">直接打开看板 <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="pills" aria-label="这份教程">
+      <li>⏱ 大约 5 分钟</li>
+      <li>📱 手机电脑都能看</li>
+      <li>🌱 零基础也没问题</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="calm wrap" aria-labelledby="calm-title">
+    <div class="calm-box">
+      <h2 class="calm-title" id="calm-title">开始之前，先放心 🫶</h2>
+      <ul class="calm-list">
+        <li><span class="ico" aria-hidden="true">↩️</span><p><b>拖错了，拖回来就好。</b>看板上几乎每个动作都能还原。</p></li>
+        <li><span class="ico" aria-hidden="true">🗂️</span><p><b>卡片不会凭空消失。</b>就算点了「归档」，也找得回来。</p></li>
+        <li><span class="ico" aria-hidden="true">💬</span><p><b>不懂就问，没人会笑你。</b>在卡片上留言，或者直接问呱。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <nav class="roadmap wrap" aria-label="学习路线">
+    <p>一共 5 小步，点哪一步都可以：</p>
+    <ol>
+      <li><a href="index.html#s1"><span class="n">1</span>看板是什么</a></li>
+      <li><a href="index.html#s2"><span class="n">2</span>卡片怎么走</a></li>
+      <li><a href="index.html#s3"><span class="n">3</span>三个动作</a></li>
+      <li><a href="index.html#s4"><span class="n">4</span>你要做什么</a></li>
+      <li><a href="index.html#s5"><span class="n">5</span>标签和规矩</a></li>
+    </ol>
+  </nav>
+
+  <!-- 第 1 步 -->
+  <section class="step wrap" id="s1" data-label="第 1 / 5 步 · 看板是什么" aria-labelledby="s1-t">
+    <div class="step-head">
+      <span class="step-badge" aria-hidden="true">1</span>
+      <div><h2 id="s1-t">看板是什么？</h2><p class="step-time">大约 30 秒</p></div>
+    </div>
+    <p class="step-lead">把它想成办公室里的一面白板，只有三样东西：</p>
+    <div class="trio">
+      <figure class="tile">
+        <div class="art" aria-hidden="true"><i></i><i></i><i></i></div>
+        <figcaption><b>看板 ＝ 一整面白板</b>整个团队的事，都在这一面上。</figcaption>
+      </figure>
+      <figure class="tile">
+        <div class="art art-list" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+        <figcaption><b>列表 ＝ 白板上的一栏</b>代表事情「走到哪一步了」。</figcaption>
+      </figure>
+      <figure class="tile">
+        <div class="art art-card" aria-hidden="true"><i></i></div>
+        <figcaption><b>卡片 ＝ 一张便利贴</b>一张卡片，就是一件事。</figcaption>
+      </figure>
+    </div>
+
+    <div class="anatomy">
+      <p class="anatomy-title">一张卡片长这样：</p>
+      <div class="mock-card" aria-hidden="true">
+        <span class="chip c-green">前端介面</span><span class="mk">1</span>
+        <p class="mock-title">做登录页面<span class="mk">2</span></p>
+        <div class="mock-meta"><span>⏰ 10月25日</span><span>💬 2</span><span class="mk">3</span><span class="avatar">🐰</span><span class="mk" style="margin-left:-6px">4</span></div>
+      </div>
+      <ol class="notes">
+        <li><span class="mk" aria-hidden="true">1</span><span><b>彩色标签</b>：这是哪一类的事</span></li>
+        <li><span class="mk" aria-hidden="true">2</span><span><b>标题</b>：要做什么，一句话说清楚</span></li>
+        <li><span class="mk" aria-hidden="true">3</span><span><b>小图标</b>：到期日、留言数</span></li>
+        <li><span class="mk" aria-hidden="true">4</span><span><b>头像</b>：谁负责这件事</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 第 2 步 -->
+  <section class="step wrap" id="s2" data-label="第 2 / 5 步 · 卡片怎么走" aria-labelledby="s2-t">
+    <div class="step-head">
+      <span class="step-badge" aria-hidden="true">2</span>
+      <div><h2 id="s2-t">卡片怎么走？</h2><p class="step-time">大约 1 分钟</p></div>
+    </div>
+    <p class="step-lead">每张卡片都会<b>从左走到右</b>，一共 5 站：</p>
+    <ol class="flow">
+      <li><span class="em" aria-hidden="true">📥</span><b>需求池</b><small>想到就放</small></li>
+      <li><span class="em" aria-hidden="true">📋</span><b>待办</b><small>排好队了</small></li>
+      <li><span class="em" aria-hidden="true">🔨</span><b>进行中</b><small>正在做</small></li>
+      <li><span class="em" aria-hidden="true">👀</span><b>待验收</b><small>等确认</small></li>
+      <li><span class="em" aria-hidden="true">✅</span><b>完成</b><small>搞定</small></li>
+    </ol>
+    <p class="aside">最左边还有一栏「📌 看板说明」，放规则和常用链接，有空看看就好。</p>
+
+    <div class="sandbox" id="sandbox">
+      <div class="sb-head">
+        <span class="sb-tag">练习区</span>
+        <span class="sb-hint">随便玩，不会影响真正的看板</span>
+      </div>
+      <div class="mini-board" id="miniBoard">
+        <div class="col" data-name="需求池"><div class="col-title">📥 需求池</div><div class="slot">
+          <div class="p-card" id="pCard" tabindex="0" role="button" aria-describedby="caption">
+            <span class="chip c-green">前端介面</span>
+            <p>【练习】做登录页面</p>
+            <div class="p-meta"><span class="avatar" aria-hidden="true">🐰</span></div>
+          </div>
+        </div></div>
+        <div class="col" data-name="待办"><div class="col-title">📋 待办</div><div class="slot"></div></div>
+        <div class="col" data-name="进行中"><div class="col-title">🔨 进行中</div><div class="slot"></div></div>
+        <div class="col" data-name="待验收"><div class="col-title">👀 待验收</div><div class="slot"></div></div>
+        <div class="col" data-name="完成"><div class="col-title">✅ 完成</div><div class="slot"></div></div>
+      </div>
+      <div class="caption" id="caption" aria-live="polite">
+        <p class="cap-title"></p>
+        <p class="cap-body"></p>
+        <p class="cap-who"></p>
+      </div>
+      <div class="sb-actions">
+        <button class="btn btn-primary" type="button" id="nextBtn">下一步 →</button>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="sb-tip">💡 也可以直接<b>按住卡片拖动</b>，放到任何一栏试试。</p>
+    </div>
+  </section>
+
+  <!-- 第 3 步 -->
+  <section class="step wrap" id="s3" data-label="第 3 / 5 步 · 三个动作" aria-labelledby="s3-t">
+    <div class="step-head">
+      <span class="step-badge" aria-hidden="true">3</span>
+      <div><h2 id="s3-t">你只需要会 3 个动作</h2><p class="step-time">大约 1 分钟</p></div>
+    </div>
+    <div class="acts">
+      <article class="act">
+        <div class="act-ico" aria-hidden="true">➕</div>
+        <h3>新增卡片</h3>
+        <p>在「📥 需求池」最下面，点<b>「添加卡片」</b>，写一句话，按回车。</p>
+        <p class="note">写错了？点开卡片就能改。</p>
+      </article>
+      <article class="act">
+        <div class="act-ico" aria-hidden="true">✋</div>
+        <h3>移动卡片</h3>
+        <p><b>按住</b>卡片，拖到另一栏，再<b>放开</b>。</p>
+        <p class="note">手机 App：长按卡片，再拖。</p>
+      </article>
+      <article class="act">
+        <div class="act-ico" aria-hidden="true">💬</div>
+        <h3>留言</h3>
+        <p>点开卡片，在<b>评论框</b>写下来，大家都看得到。</p>
+        <p class="note">想叫某人来看？输入 <kbd>@</kbd>，再选他的名字。</p>
+      </article>
+    </div>
+    <p class="callout">其他功能（检查清单、附件、自动化……）先不用管，<b>会这 3 个就够用了</b>。</p>
+  </section>
+
+  <!-- 第 4 步 -->
+  <section class="step wrap" id="s4" data-label="第 4 / 5 步 · 你要做什么" aria-labelledby="s4-t">
+    <div class="step-head">
+      <span class="step-badge" aria-hidden="true">4</span>
+      <div><h2 id="s4-t">你要做什么？</h2><p class="step-time">大约 1 分钟</p></div>
+    </div>
+    <p class="step-lead">点你的名字，只看和你有关的 👇</p>
+    <div class="roles" role="tablist" aria-label="选择你的角色">
+      <button class="role" type="button" role="tab" id="tab-gua" data-role="gua" aria-controls="rolePanel"><span class="r-ava" aria-hidden="true">🐸</span><span class="r-name">呱</span><span class="r-job">项目经理</span></button>
+      <button class="role" type="button" role="tab" id="tab-xiate" data-role="xiate" aria-controls="rolePanel"><span class="r-ava" aria-hidden="true">🤝</span><span class="r-name">夏特</span><span class="r-job">业务</span></button>
+      <button class="role" type="button" role="tab" id="tab-tuzi" data-role="tuzi" aria-controls="rolePanel"><span class="r-ava" aria-hidden="true">🐰</span><span class="r-name">虚拟兔子</span><span class="r-job">前端</span></button>
+      <button class="role" type="button" role="tab" id="tab-kele" data-role="kele" aria-controls="rolePanel"><span class="r-ava" aria-hidden="true">🥤</span><span class="r-name">杂牌可乐</span><span class="r-job">后端</span></button>
+      <button class="role" type="button" role="tab" id="tab-yy" data-role="yy" aria-controls="rolePanel"><span class="r-ava" aria-hidden="true">🧩</span><span class="r-name">YY</span><span class="r-job">弹性支援</span></button>
+    </div>
+    <div class="role-panel" id="rolePanel" role="tabpanel" tabindex="0"></div>
+  </section>
+
+  <!-- 第 5 步 -->
+  <section class="step wrap" id="s5" data-label="第 5 / 5 步 · 标签和规矩" aria-labelledby="s5-t">
+    <div class="step-head">
+      <span class="step-badge" aria-hidden="true">5</span>
+      <div><h2 id="s5-t">标签颜色和 3 条小规矩</h2><p class="step-time">大约 1 分钟</p></div>
+    </div>
+    <p class="step-lead">标签就是卡片上的彩色小条，一眼看出是哪一类的事：</p>
+    <div class="labels">
+      <div class="lab"><span class="chip c-green">前端介面</span><span>画面、互动、界面美化</span></div>
+      <div class="lab"><span class="chip c-orange">环境部署</span><span>开发环境、服务器、上线</span></div>
+      <div class="lab"><span class="chip c-blue">后端</span><span>后端程序、数据、对接</span></div>
+      <div class="lab"><span class="chip c-yellow">业务/客户</span><span>业务工作、客户提的需求</span></div>
+      <div class="lab"><span class="chip c-red">紧急</span><span>可以插队，先做</span></div>
+      <div class="lab"><span class="chip c-purple">卡关</span><span>在等别人，原因写在留言</span></div>
+    </div>
+    <p class="aside">没有「优先级」标签：<b>卡片放得越上面，就越优先。</b></p>
+
+    <h3 class="sub">3 条小规矩</h3>
+    <ol class="rules">
+      <li><b>一张卡，一个负责人。</b>想跟进别人的卡？点「关注」就好；两个人合作，就拆成两张卡。</li>
+      <li><b>写清楚「做到什么算完成」。</b>1～3 条就够，例如「手机和电脑画面都正常」。</li>
+      <li><b>收工前，把自己的卡移到对的位置。</b>这样大家一看就知道进度，不用一直问。</li>
+    </ol>
+  </section>
+
+  <!-- 现在开始 -->
+  <section class="go wrap" id="go" data-label="最后 · 现在就开始" aria-labelledby="go-t">
+    <div class="go-box">
+      <h2 id="go-t">现在就开始 🚀</h2>
+      <p class="p">做完这 3 件事，你就正式上手了：</p>
+      <ul class="checks" id="checks">
+        <li><label class="check"><input type="checkbox" data-k="join"><span class="box" aria-hidden="true"></span><span class="t"><b>加入看板</b>：打开邀请邮件里的链接，登录或免费注册 Trello。</span></label></li>
+        <li><label class="check"><input type="checkbox" data-k="read"><span class="box" aria-hidden="true"></span><span class="t"><b>看一眼说明</b>：进入「兔工队」看板，先看最左边的「📌 看板说明」。</span></label></li>
+        <li><label class="check"><input type="checkbox" data-k="hello"><span class="box" aria-hidden="true"></span><span class="t"><b>打个招呼</b>：在「📥 需求池」新增一张卡「👋 我是 ___，我来啦」。</span></label></li>
+      </ul>
+      <p class="done-msg" id="doneMsg" role="status" hidden>🎉 太好了！你已经正式上手，欢迎加入兔工队。</p>
+      <a class="btn btn-primary btn-lg" href="https://trello.com/b/EXAMPLE/board" target="_blank" rel="noopener">打开兔工队看板 <span aria-hidden="true">↗</span></a>
+      <p class="mobile-tip">📱 手机也能用：在应用商店搜索「Trello」下载，用同一个账号登录。</p>
+    </div>
+  </section>
+
+  <!-- 常见问题 -->
+  <section class="faq wrap" id="help" data-label="遇到问题？" aria-labelledby="help-t">
+    <h2 id="help-t">遇到问题？</h2>
+    <div class="qa">
+      <details><summary>拖错了怎么办？</summary><p>拖回去就好，不会有任何影响。</p></details>
+      <details><summary>不知道卡片该放哪？</summary><p>先放「📥 需求池」，呱会帮你安排。</p></details>
+      <details><summary>卡片不见了？</summary><p>多半是被归档了。点看板右上角的「⋯」菜单，找到「已归档项目」，就能把它放回看板。</p></details>
+      <details><summary>打不开看板？</summary><p>确认你登录的是收到邀请的那个邮箱。还是不行的话，请呱重新邀请你。</p></details>
+      <details><summary>事情卡住了？</summary><p>给卡片贴上「卡关」标签（紫色），在留言写清楚在等谁、等什么。</p></details>
+      <details><summary>很急怎么办？</summary><p>贴上「紧急」标签（红色），然后直接告诉呱。</p></details>
+      <details><summary>看板上是繁体字？按钮名字不一样？</summary><p>看板文字是繁体，例如「待辦」就是「待办」，意思完全一样。按钮名字如果和这里不同，可能是 Trello 的界面语言不同，在个人设置里改成简体中文就好。</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p class="motto">记住一句话就够了：<br><b>有事开卡，做完移卡，不懂就留言。</b></p>
+  <p class="fine">兔子村 · 兔工队　｜　有问题随时问呱 🐸</p>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const COLORS = ['#4BCE97', '#F5CD47', '#FEA362', '#F87168', '#9F8FEF', '#579DFF'];
+
+  /* ---------- 彩带（只在完成时出现一次） ---------- */
+  function confetti(fromEl, delay = 0) {
+    if (reduce || !document.body.animate) return;
+    setTimeout(() => {
+      const r = fromEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('i');
+        p.className = 'confetti';
+        p.style.background = COLORS[i % COLORS.length];
+        document.body.appendChild(p);
+        const ang = Math.PI * 2 * (i / 26) + Math.random() * 0.4;
+        const sp = 60 + Math.random() * 90;
+        const x = Math.cos(ang) * sp, y = Math.sin(ang) * sp - 50;
+        const rot = Math.random() * 720 - 360;
+        p.animate([
+          { transform: `translate(${cx}px,${cy}px) rotate(0deg)`, opacity: 1 },
+          { transform: `translate(${cx + x}px,${cy + y}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .55 },
+          { transform: `translate(${cx + x * 1.15}px,${cy + y + 110}px) rotate(${rot}deg)`, opacity: 0 }
+        ], { duration: 1100 + Math.random() * 400, easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => p.remove();
+      }
+    }, delay);
+  }
+
+  /* ---------- 顶部进度 ---------- */
+  const topbar = $('#topbar'), bar = $('#progressBar'), tbStep = $('#tbStep');
+  let ticking = false;
+  function paintProgress() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+      ticking = false;
+    });
+  }
+  addEventListener('scroll', paintProgress, { passive: true });
+  addEventListener('resize', paintProgress);
+  paintProgress();
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => topbar.classList.toggle('show', !e.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe($('.hero'));
+    const stepIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tbStep.textContent = e.target.dataset.label; }), { rootMargin: '-45% 0px -50% 0px' });
+    $$('[data-label]').forEach(s => stepIO.observe(s));
+  }
+
+  /* ---------- 练习区 ---------- */
+  const STATIONS = [
+    { t: '📥 需求池：想到就放', b: '新想法、客户需求、发现的问题，都先放这里。谁都可以放，不用想太多。', w: '👤 谁把它移走：呱' },
+    { t: '📋 待办：排好队了', b: '呱挑出要做的，挂上负责人、排好顺序。越上面，越优先。', w: '👤 谁移进来：呱' },
+    { t: '🔨 进行中：正在做', b: '负责人开工了，就自己把卡拖过来。每人同时最多 2 张，做完一件再开下一件。', w: '👤 谁移：负责人自己' },
+    { t: '👀 待验收：等确认', b: '做完了，交给呱确认。没通过也没关系，呱会留言说明，再拖回「进行中」。', w: '👤 谁移：负责人移进来，呱来确认' },
+    { t: '✅ 完成：搞定！', b: '验收通过。呱每周会把这里清一次（归档），看板保持清爽。', w: '🎉 你已经学会最重要的动作了！' }
+  ];
+  const card = $('#pCard'), cols = $$('#miniBoard .col'), slots = cols.map(c => $('.slot', c));
+  const cap = $('#caption'), capT = $('.cap-title', cap), capB = $('.cap-body', cap), capW = $('.cap-who', cap);
+  const nextBtn = $('#nextBtn'), dots = $$('.dots i');
+  let cur = 0;
+
+  function render(idx, animate, celebrateDelay) {
+    const changed = idx !== cur;
+    cur = idx;
+    cols.forEach((c, i) => c.classList.toggle('is-current', i === idx));
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    capT.textContent = STATIONS[idx].t;
+    capB.textContent = STATIONS[idx].b;
+    capW.textContent = STATIONS[idx].w;
+    nextBtn.textContent = idx === 4 ? '再练一次 ↺' : '下一步 →';
+    card.setAttribute('aria-label', `练习卡片，现在在「${cols[idx].dataset.name}」。按回车键移到下一站。`);
+    if (animate && changed && !reduce && cap.animate) {
+      cap.animate([
+        { opacity: 0, transform: 'translateY(4px)', filter: 'blur(2px)' },
+        { opacity: 1, transform: 'none', filter: 'blur(0)' }
+      ], { duration: 280, easing: 'cubic-bezier(.23,1,.32,1)' });
+    }
+    if (changed && idx === 4) confetti(card, celebrateDelay || 0);
+  }
+
+  // FLIP：先记下旧位置，换栏后从旧位置平滑移到新位置
+  function moveTo(idx, start) {
+    const first = start || { rect: card.getBoundingClientRect(), extra: '' };
+    card.style.transition = 'none';
+    card.style.transform = '';
+    slots[idx].appendChild(card);
+    const last = card.getBoundingClientRect();
+    const dx = first.rect.left - last.left, dy = first.rect.top - last.top;
+    let dur = 0;
+    if (!reduce && (dx || dy || first.extra)) {
+      const dropped = !!start;
+      dur = dropped ? 280 : Math.round(Math.min(560, Math.max(340, Math.hypot(dx, dy) * 1.1)));
+      card.style.transform = `translate(${dx}px,${dy}px)${first.extra}`;
+      card.getBoundingClientRect();
+      card.style.transition = `transform ${dur}ms ${dropped ? 'cubic-bezier(.23,1,.32,1)' : 'cubic-bezier(.77,0,.175,1)'}`;
+      card.style.transform = '';
+    }
+    render(idx, true, dur);
+  }
+
+  nextBtn.addEventListener('click', () => moveTo(cur === 4 ? 0 : cur + 1));
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); moveTo(cur === 4 ? 0 : cur + 1); }
+    if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); moveTo(cur - 1); }
+  });
+
+  // 拖动：鼠标、手指都可以
+  let drag = null;
+  function colAt(x, y) {
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (card.contains(el)) continue; // 跳过卡片本身，找它底下的那一栏
+      const c = el.closest && el.closest('.col');
+      if (c && cols.includes(c)) return c;
+    }
+    return null;
+  }
+  card.addEventListener('pointerdown', e => {
+    if (drag || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const vis = card.getBoundingClientRect();
+    card.style.transition = 'none';
+    card.style.transform = '';
+    const lay = card.getBoundingClientRect();
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: vis.left - lay.left, by: vis.top - lay.top, lay, moved: false, dx: 0, dy: 0, tilt: 0 };
+    if (drag.bx || drag.by) card.style.transform = `translate(${drag.bx}px,${drag.by}px)`;
+    try { card.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  card.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const mx = e.clientX - drag.x, my = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(mx, my) < 6) return;
+      drag.moved = true;
+      card.classList.add('dragging');
+    }
+    drag.dx = drag.bx + mx;
+    drag.dy = drag.by + my;
+    drag.tilt = Math.max(-5, Math.min(5, mx / 30));
+    card.style.transform = `translate(${drag.dx}px,${drag.dy}px) rotate(${drag.tilt}deg) scale(1.03)`;
+    const over = colAt(e.clientX, e.clientY);
+    cols.forEach((c, i) => c.classList.toggle('is-over', c === over && i !== cur));
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    cols.forEach(c => c.classList.remove('is-over'));
+    card.classList.remove('dragging');
+    if (!d.moved) {
+      if (d.bx || d.by) {
+        card.style.transition = 'transform 260ms cubic-bezier(.23,1,.32,1)';
+        card.style.transform = '';
+      }
+      return;
+    }
+    const over = e.type === 'pointercancel' ? null : colAt(e.clientX, e.clientY);
+    const target = over ? cols.indexOf(over) : cur;
+    moveTo(target, {
+      rect: { left: d.lay.left + d.dx, top: d.lay.top + d.dy },
+      extra: ` rotate(${d.tilt}deg) scale(1.03)`
+    });
+  }
+  card.addEventListener('pointerup', endDrag);
+  card.addEventListener('pointercancel', endDrag);
+  render(0, false);
+
+  /* ---------- 角色 ---------- */
+  const chip = (c, t) => `<span class="chip c-${c}">${t}</span>`;
+  const WORK_STEPS = () => [
+    '<b>打开「📋 待办」，</b>找有你头像的卡，从最上面开始做。',
+    '<b>开工就拖到「🔨 进行中」</b>（同时最多 2 张）；做完拖到「👀 待验收」。',
+    `<b>被卡住了？</b>贴上${chip('purple', '卡关')}，在留言写清楚在等谁、等什么。`
+  ];
+  const ROLES = {
+    gua: {
+      ava: '🐸', name: '呱', job: '项目经理 · 看板管理员',
+      intro: '你是看板的核心：决定先做什么、谁来做，也负责确认做得对不对。',
+      steps: [
+        '<b>「📥 需求池」由你决定。</b>要做的拖进「📋 待办」，挂上负责人、贴好标签；越重要，放越上面。',
+        '<b>「👀 待验收」由你确认。</b>通过就拖到「✅ 完成」；没通过就留言写原因，拖回「🔨 进行中」。',
+        '<b>每周巡一次看板（约 15 分钟）。</b>清需求池 → 排待办 → 看逾期和卡关 → 归档完成。'
+      ],
+      labels: '6 种标签都会用到'
+    },
+    xiate: {
+      ava: '🤝', name: '夏特', job: '业务 · 客户沟通',
+      intro: '你是团队和客户之间的桥：把客户的需求带进来，也帮忙把结果带回去。',
+      steps: [
+        `<b>客户提了需求？</b>在「📥 需求池」新增一张卡（可以复制「📝 需求卡范本」），贴上${chip('yellow', '业务/客户')}。`,
+        '<b>客户的卡到了「👀 待验收」，</b>帮忙跟客户确认结果，在卡片留言回报。',
+        `<b>你自己的业务工作也可以开卡，</b>一样贴${chip('yellow', '业务/客户')}，大家就知道你在忙什么。`
+      ],
+      labels: chip('yellow', '业务/客户') + chip('red', '紧急')
+    },
+    tuzi: {
+      ava: '🐰', name: '虚拟兔子', job: '前端 · 界面 · 环境',
+      intro: '你负责大家看得到的画面，还有让一切跑得起来的环境。',
+      steps: WORK_STEPS(),
+      labels: chip('green', '前端介面') + chip('orange', '环境部署')
+    },
+    kele: {
+      ava: '🥤', name: '杂牌可乐', job: '后端 · 程序功能',
+      intro: '你负责看不见、但最关键的部分：让每个功能真的动起来。',
+      steps: WORK_STEPS(),
+      labels: chip('blue', '后端')
+    },
+    yy: {
+      ava: '🧩', name: 'YY', job: '弹性支援',
+      intro: '你的位置还在一起摸索，先从这些开始就好，<b>不用有压力</b>。',
+      steps: [
+        '<b>帮忙测试「👀 待验收」的卡：</b>照着卡片里写的「完成条件」试一遍。',
+        '<b>测完在卡片留言写结果</b>（没问题／哪里怪怪的），呱会接着处理。',
+        '<b>也可以帮呱整理看板。</b>两三周后，再一起决定最适合你的位置。'
+      ],
+      labels: '看卡片而定'
+    }
+  };
+  const tabs = $$('.role'), panel = $('#rolePanel');
+  function showRole(key, focus) {
+    const r = ROLES[key];
+    tabs.forEach(t => {
+      const on = t.dataset.role === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panel.setAttribute('aria-labelledby', 'tab-' + key);
+    panel.innerHTML =
+      `<div class="rp-head"><span class="rp-ava" aria-hidden="true">${r.ava}</span><div><p class="rp-name">${r.name}</p><p class="rp-job">${r.job}</p></div></div>` +
+      `<p class="rp-intro">${r.intro}</p>` +
+      `<ol class="rp-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>` +
+      `<div class="rp-labels"><span>常用标签：</span>${r.labels}</div>`;
+    if (!reduce && panel.animate) {
+      panel.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
+    }
+    store.set('kg-role', key);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => showRole(t.dataset.role));
+    t.addEventListener('keydown', e => {
+      let j = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') j = 0;
+      if (e.key === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); showRole(tabs[j].dataset.role, true); }
+    });
+  });
+  const saved = store.get('kg-role');
+  showRole(saved && ROLES[saved] ? saved : 'gua');
+
+  /* ---------- 开始清单 ---------- */
+  const checks = $$('#checks input'), doneMsg = $('#doneMsg');
+  function syncChecks(fromUser) {
+    const all = checks.every(c => c.checked);
+    const wasHidden = doneMsg.hidden;
+    doneMsg.hidden = !all;
+    if (all && wasHidden && fromUser) confetti(doneMsg);
+  }
+  checks.forEach(c => {
+    c.checked = store.get('kg-' + c.dataset.k) === '1';
+    c.addEventListener('change', () => { store.set('kg-' + c.dataset.k, c.checked ? '1' : '0'); syncChecks(true); });
+  });
+  syncChecks(false);
+})();
+</script>
+</body>
+</html>
